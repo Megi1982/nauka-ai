@@ -45,7 +45,7 @@ Deal Ticket v1 pozwala złożyć zlecenie, ale nie pokazuje informacji, których
 
 Kliknięcie przycisku zlecenia już go nie wysyła, tylko otwiera **podsumowanie**, które zawiera:
 - instrument, kierunek, wielkość, cenę wejścia (bieżący bid albo ask), stop loss i take profit,
-- **potencjalną stratę przy stop lossie** w walucie konta,
+- **potencjalną stratę przy stop lossie** i **potencjalny zysk przy take profit**, obok siebie, w walucie konta,
 - **wymagany depozyt** w walucie konta, razem z użytą dźwignią (np. „30:1”),
 - tolerancję poślizgu (patrz C),
 - przycisk **Confirm**, który wysyła zlecenie, i przycisk **Back**, który wraca do formularza z zachowanymi wartościami.
@@ -59,8 +59,10 @@ Kliknięcie przycisku zlecenia już go nie wysyła, tylko otwiera **podsumowanie
 | Dźwignia (limity ESMA dla klientów detalicznych) | Główne pary walutowe (EUR/USD, GBP/USD, USD/JPY): 30:1. Złoto: 20:1 |
 | Wymagany depozyt | `wielkość × wielkośćKontraktu × cenaWejścia ÷ dźwignia`, przeliczone na USD |
 | Potencjalna strata przy SL | `wielkość × wielkośćKontraktu × |cenaWejścia − stopLoss|`, przeliczone na USD |
-| Przeliczenie na USD | Instrumenty kwotowane w USD (EUR/USD, GBP/USD, złoto): bez przeliczenia. USD/JPY: depozyt jest już w USD (waluta bazowa), a stratę w JPY dzielimy przez cenę stop lossa |
+| Potencjalny zysk przy TP | `wielkość × wielkośćKontraktu × |takeProfit − cenaWejścia|`, przeliczone na USD |
+| Przeliczenie na USD | Instrumenty kwotowane w USD (EUR/USD, GBP/USD, złoto): bez przeliczenia. USD/JPY: depozyt jest już w USD (waluta bazowa). Strata i zysk są w JPY: stratę dzielimy przez cenę stop lossa, a zysk przez cenę take profit |
 | Brak stop lossa | Zamiast kwoty podsumowanie pokazuje „No stop loss: potential loss is not limited” |
+| Brak take profit | Zamiast kwoty podsumowanie pokazuje „No take profit set” |
 
 Dźwignia i wielkość kontraktu są zapisane dla każdego instrumentu w `data/instruments.json`, więc frontend i backend korzystają z tych samych wartości.
 
@@ -81,9 +83,10 @@ Błędy walidacji (400) działają jak w v1 i pojawiają się przy polu, któreg
 - **Przed wysłaniem:** podsumowanie informuje, że cena wykonania może się różnić od pokazanej, i podaje **tolerancję poślizgu**.
 - **Tolerancja:** domyślnie 2 pipsy dla FX i 20 pipsów (2,00 USD) dla złota. Użytkownik może ją zmienić w podsumowaniu, w zakresie od 0 do 10 pipsów dla FX i od 0 do 100 dla złota.
 - **Requote:** jeśli cena na serwerze zmieniła się na niekorzyść użytkownika o więcej niż tolerancja, zlecenie **nie** jest wykonywane. Użytkownik widzi nową cenę oraz zaktualizowaną potencjalną stratę i depozyt, i wybiera **Accept new price** albo **Cancel**. Ruch na korzyść użytkownika zawsze kończy się wykonaniem po lepszej cenie.
+- **Najwyżej jeden requote:** po zaakceptowaniu nowej ceny zlecenie jest wykonywane, jeśli cena nadal mieści się w tolerancji względem tej nowej ceny. Jeśli nie, zlecenie nie jest składane, drugiego requote nie ma, a użytkownik widzi komunikat „The price is moving too fast, so we can't place your order right now. Your order was not placed.”
 - **Potwierdzenie:** pokazuje cenę wykonania, cenę, którą widział użytkownik, i różnicę w pipsach oraz w USD (np. „Filled at 1.08506, 0.6 pips worse than 1.08500 (−6.00 USD)”).
 
-Zmiana w API: `POST /api/orders` przyjmuje `requestedPrice` i `slippageTolerancePips`. Gdy cena jest poza tolerancją, odpowiada `409 Conflict` z nową ceną. Przyjęte zlecenia zapisują `requestedPrice` i `fillPrice`.
+Zmiana w API: `POST /api/orders` przyjmuje `requestedPrice`, `slippageTolerancePips` i `requoteAccepted`. Gdy cena jest poza tolerancją, odpowiada `409 Conflict` z nową ceną. Gdy `requoteAccepted` ma wartość `true`, a cena znów jest poza tolerancją, odpowiada `409 Conflict` z `reason: "price_moving_too_fast"` i bez nowej ceny. Przyjęte zlecenia zapisują `requestedPrice` i `fillPrice`.
 
 ### D. Strzałki przy Buy/Sell
 
@@ -122,6 +125,14 @@ Kryteria mają format **Given / When / Then** (Zakładając / Gdy / Wtedy), wię
 - **Zakładając** otwarte podsumowanie, **gdy** klikam **Back**, **wtedy** formularz pokazuje te same wartości, które wpisałam/wpisałem.
 - **Zakładając** podsumowanie, **wtedy** każda kwota jest oznaczona jako demo („Demo values”).
 
+**A4. Jako trader chcę zobaczyć potencjalny zysk przy take profit obok potencjalnej straty, żeby porównać możliwy zysk z ryzykiem.**
+- **Zakładając** EUR/USD z ask 1.08500, Buy, 1 lot, take profit 1.08900, **gdy** otwieram podsumowanie, **wtedy** potencjalny zysk wynosi **400,00 USD**.
+- **Zakładając** EUR/USD z bid 1.08490, Sell, 1 lot, take profit 1.08090, **gdy** otwieram podsumowanie, **wtedy** potencjalny zysk wynosi **400,00 USD**.
+- **Zakładając** USD/JPY z ask 151.520, Buy, 1 lot, take profit 152.520, **gdy** otwieram podsumowanie, **wtedy** potencjalny zysk wynosi **655,65 USD** (100 000 JPY ÷ 152,520).
+- **Zakładając** złoto z ask 2330.40, Buy, 1 lot, take profit 2350.40, **gdy** otwieram podsumowanie, **wtedy** potencjalny zysk wynosi **2 000,00 USD**.
+- **Zakładając** ustawione stop loss i take profit, **gdy** otwieram podsumowanie, **wtedy** potencjalna strata i potencjalny zysk są pokazane obok siebie, w tej samej walucie i formacie.
+- **Zakładając** brak take profit, **gdy** otwieram podsumowanie, **wtedy** widzę „No take profit set” i żadnej kwoty.
+
 ### B. Stany
 
 **B1. Jako osoba odwiedzająca demo chcę wiedzieć, dlaczego aplikacja wolno się ładuje, żeby nie uznać jej za zepsutą.**
@@ -155,6 +166,12 @@ Kryteria mają format **Given / When / Then** (Zakładając / Gdy / Wtedy), wię
 - **Zakładając**, że cena wykonania równa się cenie żądanej, **wtedy** potwierdzenie mówi „Filled at the requested price”.
 - **Zakładając** przyjęte zlecenie, **wtedy** `data/orders.json` zapisuje zarówno `requestedPrice`, jak i `fillPrice`.
 
+**C4. Jako trader chcę dostać najwyżej jeden requote, żeby nie utknąć w pętli nowych cen.**
+- **Zakładając** Buy EUR/USD, tolerancję 2 pipsy i zaakceptowany requote do 1.08530, **gdy** ask na serwerze wynosi 1.08545, **wtedy** zlecenie jest wykonane po 1.08545.
+- **Zakładając** ten sam zaakceptowany requote, **gdy** ask na serwerze wynosi 1.08560, **wtedy** API odpowiada 409 z `reason: "price_moving_too_fast"`, **żadne** zlecenie nie jest zapisywane i **nie** pojawia się nowa cena.
+- **Zakładając** taką odpowiedź, **wtedy** widzę komunikat „The price is moving too fast, so we can't place your order right now. Your order was not placed.” i nie ma przycisku **Accept new price**.
+- **Zakładając** ten komunikat, **gdy** go zamykam, **wtedy** formularz zachowuje wpisane przeze mnie wartości.
+
 ### D. Dostępność
 
 **D1. Jako trader z zaburzeniami widzenia barw chcę odróżnić Buy od Sell bez koloru, żeby nie wybrać złej strony.**
@@ -173,10 +190,12 @@ Kryteria mają format **Given / When / Then** (Zakładając / Gdy / Wtedy), wię
 | Stan wybudzania trudno przetestować | Występuje tylko na Render, gdy aplikacja zaśnie | Symulacja wolnej odpowiedzi lokalnie przez sztuczne opóźnienie, jednorazowe sprawdzenie na Render przed scaleniem |
 | Uproszczone zasady ESMA | Prawdziwe platformy stosują więcej zasad (close-out, ochrona przed ujemnym saldem) | Wpisane jako poza zakresem. Limity dźwigni to jedyna zasada ESMA, której demo przestrzega |
 
-## 8. Otwarte pytania
+## 8. Decyzje
 
-- Czy requote po zaakceptowaniu nowej ceny jest ostateczny, czy może pojawić się drugi? Propozycja: najwyżej jeden requote, potem wykonanie po cenie rynkowej w granicach tolerancji albo błąd.
-- Czy podsumowanie ma pokazywać potencjalny zysk przy take profit obok potencjalnej straty? Propozycja: tak, jako informacja drugorzędna, jeśli zmieści się na jednym ekranie.
+Podjęte podczas review PRD 2026-12-14.
+
+- **Najwyżej jeden requote.** Po zaakceptowaniu nowej ceny zlecenie jest wykonywane, jeśli cena mieści się w tolerancji. Jeśli nie, użytkownik widzi komunikat, że cena zmienia się zbyt szybko i system nie może teraz zrealizować zlecenia. Drugiego requote nie ma. Patrz sekcja 4C i historia C4.
+- **Podsumowanie pokazuje potencjalny zysk przy TP i potencjalną stratę przy SL.** Obie wartości są obok siebie, żeby użytkownik mógł porównać możliwy zysk z ryzykiem. Patrz sekcja 4A i historia A4.
 
 ## 9. Plan dostarczenia
 
@@ -187,6 +206,6 @@ Pull requesty w kolejności od najmniejszego ryzyka:
 | 0 | `docs/prd-deal-ticket-v2` | Ten PRD | Tylko dokumentacja |
 | 1 | Strzałki Buy/Sell (D) | HTML, CSS, atrybuty aria | Zmiana czysto wizualna, łatwa do wycofania |
 | 2 | Stany systemu (B) | `app.js` i style | Bez zmiany API |
-| 3 | Obliczanie ryzyka i depozytu (A, logika) | Nowy moduł w backendzie z testami, dźwignia i wielkość kontraktu w `instruments.json` | Najpierw logika i testy, jeszcze bez UI |
+| 3 | Obliczanie ryzyka, zysku i depozytu (A, logika) | Nowy moduł w backendzie z testami, dźwignia i wielkość kontraktu w `instruments.json` | Najpierw logika i testy, jeszcze bez UI |
 | 4 | Podsumowanie i Confirm (A, UI) | Ekran podsumowania oparty na PR 3 | Zmienia przepływ składania zlecenia |
-| 5 | Slippage i requote (C) | Kontrakt `POST /api/orders` (tolerancja, 409 z nową ceną), ekran requote, cena wykonania w potwierdzeniu | Największe ryzyko: zmienia API i logikę wykonania |
+| 5 | Slippage i requote (C) | Kontrakt `POST /api/orders` (tolerancja, 409 z nową ceną, najwyżej jeden requote), ekran requote, cena wykonania w potwierdzeniu | Największe ryzyko: zmienia API i logikę wykonania |

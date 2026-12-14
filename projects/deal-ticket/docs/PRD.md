@@ -45,7 +45,7 @@ Deal Ticket v1 lets a user place an order, but it leaves out information the use
 
 Clicking the order button no longer sends the order. It opens a **summary** with:
 - instrument, direction, size, entry price (current bid or ask), stop loss, take profit,
-- **potential loss at stop loss**, in account currency,
+- **potential loss at stop loss** and **potential profit at take profit**, next to each other, in account currency,
 - **required margin**, in account currency, with the leverage used (e.g. "30:1"),
 - slippage tolerance (see C),
 - a **Confirm** button, which sends the order, and a **Back** button, which returns to the form with every value kept.
@@ -59,8 +59,10 @@ Clicking the order button no longer sends the order. It opens a **summary** with
 | Leverage (ESMA retail limits) | Major FX pairs (EUR/USD, GBP/USD, USD/JPY): 30:1. Gold: 20:1 |
 | Required margin | `size × contractSize × entryPrice ÷ leverage`, converted to USD |
 | Potential loss at SL | `size × contractSize × |entryPrice − stopLoss|`, converted to USD |
-| Conversion to USD | Pairs quoted in USD (EUR/USD, GBP/USD, gold): none. USD/JPY: margin is already in USD (the base currency). The loss is in JPY and is divided by the stop loss price |
+| Potential profit at TP | `size × contractSize × |takeProfit − entryPrice|`, converted to USD |
+| Conversion to USD | Pairs quoted in USD (EUR/USD, GBP/USD, gold): none. USD/JPY: margin is already in USD (the base currency). The loss and the profit are in JPY: the loss is divided by the stop loss price, the profit by the take profit price |
 | No stop loss | The summary shows "No stop loss: potential loss is not limited" instead of a number |
+| No take profit | The summary shows "No take profit set" instead of a number |
 
 Leverage and contract size are stored per instrument in `data/instruments.json`, so the frontend and the backend use the same values.
 
@@ -81,9 +83,10 @@ Validation errors (400) keep working as in v1 and are shown next to the field th
 - **Before sending:** the summary says that the fill price can differ from the price shown, and gives the **slippage tolerance**.
 - **Tolerance:** default 2 pips for FX and 20 pips (2.00 USD) for gold. The user can change it in the summary, between 0 and 10 pips for FX and 0 and 100 for gold.
 - **Requote:** if the server price has moved against the user by more than the tolerance, the order is **not** filled. The user sees the new price and an updated potential loss and margin, and chooses **Accept new price** or **Cancel**. A move in the user's favour is always filled at the better price.
+- **At most one requote:** after the user accepts the new price, the order is filled if the price is still within the tolerance of that new price. If it isn't, the order is not placed, there is no second requote, and the user sees "The price is moving too fast, so we can't place your order right now. Your order was not placed."
 - **Confirmation:** shows the fill price, the price the user saw, and the difference in pips and in USD (e.g. "Filled at 1.08506, 0.6 pips worse than 1.08500 (−6.00 USD)").
 
-API change: `POST /api/orders` accepts `requestedPrice` and `slippageTolerancePips`. When the price is outside the tolerance it answers `409 Conflict` with the new price. Accepted orders store `requestedPrice` and `fillPrice`.
+API change: `POST /api/orders` accepts `requestedPrice`, `slippageTolerancePips` and `requoteAccepted`. When the price is outside the tolerance it answers `409 Conflict` with the new price. When `requoteAccepted` is `true` and the price is outside the tolerance again, it answers `409 Conflict` with `reason: "price_moving_too_fast"` and no new price. Accepted orders store `requestedPrice` and `fillPrice`.
 
 ### D. Buy/Sell arrows
 
@@ -122,6 +125,14 @@ Criteria use the **Given / When / Then** format so each one can be turned into a
 - **Given** the summary is open, **when** I click **Back**, **then** the form shows the same values I entered.
 - **Given** the summary, **then** every money value is marked as demo ("Demo values").
 
+**A4. As a trader, I want to see my potential profit at take profit next to my potential loss, so I can weigh the reward against the risk.**
+- **Given** EUR/USD with ask 1.08500, Buy, 1 lot, take profit 1.08900, **when** I open the summary, **then** the potential profit is **400.00 USD**.
+- **Given** EUR/USD with bid 1.08490, Sell, 1 lot, take profit 1.08090, **when** I open the summary, **then** the potential profit is **400.00 USD**.
+- **Given** USD/JPY with ask 151.520, Buy, 1 lot, take profit 152.520, **when** I open the summary, **then** the potential profit is **655.65 USD** (100,000 JPY ÷ 152.520).
+- **Given** Gold with ask 2330.40, Buy, 1 lot, take profit 2350.40, **when** I open the summary, **then** the potential profit is **2,000.00 USD**.
+- **Given** both a stop loss and a take profit, **when** I open the summary, **then** the potential loss and the potential profit are shown next to each other, in the same currency and format.
+- **Given** no take profit, **when** I open the summary, **then** I see "No take profit set" and no number.
+
 ### B. States
 
 **B1. As a visitor, I want to know why the app is slow to load, so I don't think it's broken.**
@@ -155,6 +166,12 @@ Criteria use the **Given / When / Then** format so each one can be turned into a
 - **Given** the fill equals the requested price, **then** the confirmation says "Filled at the requested price".
 - **Given** an accepted order, **then** `data/orders.json` stores both `requestedPrice` and `fillPrice`.
 
+**C4. As a trader, I want at most one requote, so I'm not stuck in a loop of new prices.**
+- **Given** Buy EUR/USD, a tolerance of 2 pips and a requote to 1.08530 that I accepted, **when** the server ask is 1.08545, **then** the order is filled at 1.08545.
+- **Given** the same accepted requote, **when** the server ask is 1.08560, **then** the API answers 409 with `reason: "price_moving_too_fast"`, **no** order is saved and **no** new price is offered.
+- **Given** that answer, **then** I see "The price is moving too fast, so we can't place your order right now. Your order was not placed." and there is no **Accept new price** button.
+- **Given** that message, **when** I close it, **then** the ticket keeps the values I entered.
+
 ### D. Accessibility
 
 **D1. As a trader with colour vision deficiency, I want to tell Buy and Sell apart without colour, so I don't pick the wrong side.**
@@ -173,10 +190,12 @@ Criteria use the **Given / When / Then** format so each one can be turned into a
 | Wake-up state is hard to test | The state only happens on Render after the app goes to sleep | Simulate a slow response locally with an artificial delay. Check it once on Render before merging |
 | Simplified ESMA rules | Real platforms apply more rules (close-out, negative balance protection) | Listed as out of scope. Leverage limits are the only ESMA rule the demo follows |
 
-## 8. Open questions
+## 8. Decisions
 
-- Is a requote after the user accepts the new price final, or can a second requote happen? Proposal: at most one requote, then a fill at the market price within the tolerance or an error.
-- Should the summary show reward at take profit next to the potential loss? Proposal: yes, as secondary information, if it fits on one screen.
+Decided in the PRD review on 2026-12-14.
+
+- **At most one requote.** After the user accepts the new price, the order is filled if the price is within the tolerance. If not, the user sees that the price is moving too fast and the order can't be placed right now. There is no second requote. See section 4C and story C4.
+- **The summary shows potential profit at TP and potential loss at SL.** Both are shown next to each other, so the user can compare reward and risk. See section 4A and story A4.
 
 ## 9. Delivery plan
 
@@ -187,6 +206,6 @@ Pull requests in order of risk, starting with the safest:
 | 0 | `docs/prd-deal-ticket-v2` | This PRD | Docs only |
 | 1 | Buy/Sell arrows (D) | HTML, CSS, aria attributes | Visual only, easy to revert |
 | 2 | System states (B) | `app.js` and styles | No API change |
-| 3 | Risk and margin calculation (A, logic) | New backend module with tests, leverage and contract size in `instruments.json` | Logic and tests first, no UI yet |
+| 3 | Risk, reward and margin calculation (A, logic) | New backend module with tests, leverage and contract size in `instruments.json` | Logic and tests first, no UI yet |
 | 4 | Order summary and Confirm (A, UI) | Summary screen built on PR 3 | Changes the order flow |
-| 5 | Slippage and requote (C) | `POST /api/orders` contract (tolerance, 409 with the new price), requote screen, fill price in the confirmation | Highest risk: changes the API and fill logic |
+| 5 | Slippage and requote (C) | `POST /api/orders` contract (tolerance, 409 with the new price, at most one requote), requote screen, fill price in the confirmation | Highest risk: changes the API and fill logic |
