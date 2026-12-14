@@ -264,20 +264,40 @@ An HTML tag that also works in Markdown on GitHub. It hides content behind one c
 - **Design analogy:** Like a collapsed layer group or an accordion: the content is there, but it doesn't take up space until you open it.
 - **Example:** `<details><summary>🇵🇱 Wersja polska</summary>` … `</details>` in the pull request description
 
+### Acceptance criteria
+Conditions a feature must meet to count as done. Good ones are testable: anyone can check them and get the same yes or no answer.
+- **Design analogy:** Like a design QA checklist: "16 px padding, focus state visible, contrast at least 4.5:1", rather than "looks good".
+- **Example:** "Then the potential loss is 200.00 USD" in story A1 of `projects/deal-ticket/docs/PRD.md`
+
 ### Frontmatter
 A block of settings at the very top of a Markdown file, between two `---` lines. Programs read it as configuration; it isn't shown as part of the text.
 - **Design analogy:** Like layer properties in Figma: invisible on the canvas, but they decide how the element behaves.
 - **Example:** `---` / `name: dziennik` / `---` at the top of `SKILL.md`
+
+### Given / When / Then
+A fixed format for writing acceptance criteria: **Given** the starting situation, **When** the user does something, **Then** the expected result. Each line maps almost directly to an automated test.
+- **Design analogy:** Like a prototype flow annotation: start screen, interaction, destination screen.
+- **Example:** "Given EUR/USD, Buy, 1 lot at 1.08500, when I open the summary, then the margin is 3,616.67 USD" in the PRD
 
 ### Markdown
 A simple way to format text using characters: `#` for headings, `-` for list items, `**text**` for bold.
 - **Design analogy:** Like text styles, but applied by typing symbols instead of choosing from a menu.
 - **Example:** `## Heading` / `- list item` / `**bold**`
 
+### PRD (Product Requirements Document)
+A document that describes what to build and why, before anyone builds it: the problem, the user, goals and metrics, scope, user stories and risks. It says "what" and "why", not "how" in code.
+- **Design analogy:** Like a design brief, extended with measurable goals and testable criteria for done.
+- **Example:** `projects/deal-ticket/docs/PRD.md` (English) and `PRD.pl.md` (Polish)
+
 ### README
 The "front page" of a repository. GitHub automatically displays the `README.md` file on the repository's main page.
 - **Design analogy:** The cover page of a Figma file: it's the first thing people see.
 - **Example:** `README.md` (English) and `README.pl.md` (Polish) in this repository
+
+### User story
+A short description of a need from the user's point of view: "As a [user], I want [something], so that [reason]". It keeps the focus on the user's goal rather than on a feature.
+- **Design analogy:** Like a job story or a "how might we" from a workshop, turned into a unit of work for the team.
+- **Example:** "As a trader, I want to see my potential loss before I send an order, so I know what is at stake." (story A1 in the PRD)
 
 ---
 
@@ -359,6 +379,11 @@ The "hands" Claude uses to act. Each step on screen is labeled with the tool's n
 The agreed set of "windows" through which the frontend can ask the backend for something: which addresses exist, what to send and what comes back. The frontend doesn't need to know how the backend works inside.
 - **Design analogy:** A restaurant menu: it lists what you can order, without showing how the kitchen makes it.
 - **Example:** `GET /api/trade-default/EURUSD` in the deal ticket demo
+
+### ARIA attributes
+HTML attributes starting with `aria-` that tell assistive technology, such as screen readers, what an element is or what state it's in, when the HTML alone doesn't say it.
+- **Design analogy:** Like annotations in a handoff file that explain states and roles the developer can't see in the static mockup.
+- **Example:** `aria-pressed="true"` on the selected Buy button; `aria-hidden="true"` on the ▲ arrow so the screen reader skips it (PRD, section D)
 
 ### Assertion
 One check inside a test: "I expect this value to be exactly that one". If it isn't, the test fails and shows both values side by side. `equal` compares simple values; `deepEqual` compares whole objects field by field.
@@ -466,7 +491,7 @@ The type of request sent to the server. **GET** means "give me data" and changes
 - **Example:** `GET /api/instruments` / `POST /api/orders`
 
 ### HTTP status code
-A number the server sends back with every response to say how it went: **200** OK, **201** created, **400** bad request (e.g. a validation error), **404** not found.
+A number the server sends back with every response to say how it went: **200** OK, **201** created, **400** bad request (e.g. a validation error), **404** not found, **409** conflict (the request clashes with the current state, e.g. the price moved beyond the slippage tolerance).
 - **Design analogy:** Like the states of a component: default, success, error, empty. Each one needs its own design.
 - **Example:** `/api/trade-default/USDJPY` returns `404`, so the drawer shows an empty state.
 
@@ -585,6 +610,11 @@ Checking that data makes sense, e.g. a stop loss below the price for a Buy order
 - **Design analogy:** Inline form errors (frontend) vs. final approval before release (backend): the first helps the user, the second guarantees quality.
 - **Example:** `400 {"errors":["Stop loss must be below the entry price"]}`
 
+### WCAG (Web Content Accessibility Guidelines)
+The international standard for web accessibility, divided into numbered success criteria at levels A, AA and AAA. Level AA is the usual target.
+- **Design analogy:** Like a design system's accessibility rules, but shared by the whole web and often required by law.
+- **Example:** SC 1.4.1 Use of Color: Buy and Sell can't differ only in colour, so v2 adds ▲ and ▼ arrows. SC 1.4.3: text contrast at least 4.5:1.
+
 ---
 
 ## Trading
@@ -594,15 +624,35 @@ Every instrument has two prices. **Bid** is the price at which you can sell; **a
 - **Design analogy:** Like a currency exchange booth showing two rates: "we buy" and "we sell". You always get the less favourable one.
 - **Example:** `GET /api/instruments` returns `"bid": 1.08493, "ask": 1.08503` for EUR/USD; the Bid and Ask boxes above the Buy/Sell toggle show them live.
 
+### ESMA and retail client
+**ESMA** (European Securities and Markets Authority) is the EU regulator for financial markets. A **retail client** is an individual trading their own money, as opposed to a professional client. ESMA rules protect retail clients, for example by capping leverage on CFDs.
+- **Design analogy:** Like platform guidelines (iOS Human Interface Guidelines) that you have to follow to ship to that audience at all.
+- **Example:** The PRD uses ESMA retail limits: 30:1 for major currency pairs and 20:1 for gold.
+
+### Leverage
+Lets you open a position bigger than the money you put down. With 30:1 leverage, 1 USD of margin controls 30 USD of position. It multiplies profits and losses alike.
+- **Design analogy:** Like a component used across 30 screens: one change has 30 times the effect, for better or worse.
+- **Example:** 1 lot of EUR/USD is worth 108,500 USD; at 30:1 it needs 3,616.67 USD of margin.
+
 ### Lot
 The unit of position size. A standard lot in forex is 100,000 units of the base currency (e.g. 100,000 EUR for EUR/USD), so 0.5 lots is half of that. For gold, one lot is usually 100 ounces.
 - **Design analogy:** Like a grid unit (e.g. 8 px): you don't size elements in arbitrary numbers, but in multiples of an agreed base unit.
 - **Example:** The "Size (lots)" field and `"size": 1.0` in `data/trades.json`
 
+### Margin
+The money the broker sets aside from your account to keep a position open. It isn't a fee: it comes back when you close the position. Required margin = position value ÷ leverage.
+- **Design analogy:** Like a deposit when you rent equipment for a photo shoot: you get it back, but you can't spend it in the meantime.
+- **Example:** Gold, 1 lot at 2330.40 with 20:1 leverage: 100 × 2330.40 ÷ 20 = 11,652.00 USD (PRD, story A2)
+
 ### Pip
 The standard unit for small price moves. For most currency pairs it's the 4th decimal place (0.0001); for pairs with the Japanese yen it's the 2nd (0.01). For gold, brokers use different conventions; the demo uses 0.1. Stop loss and take profit distances are usually given in pips, because a number like "20 pips" means the same thing whatever the price.
 - **Design analogy:** Like a nudge step in Figma (1 px or 10 px with Shift): a fixed unit of movement that makes distances easy to compare.
 - **Example:** `"pipSize": 0.0001` for EUR/USD in `data/instruments.json`; `tradeDefault.js` multiplies `stopLossPips × pipSize` to turn pips into a price.
+
+### Requote
+When the price moves too much between sending an order and filling it, the platform doesn't fill it. Instead it shows the new price and asks whether you accept it.
+- **Design analogy:** Like a quote from a print shop that changed because paper got more expensive: they ask you before printing, not after.
+- **Example:** Buy EUR/USD requested at 1.08500 with a 2 pip tolerance; the server ask is 1.08530 (3 pips worse), so the API answers `409` with the new price (PRD, story C2).
 
 ### Slippage
 The difference between the price you saw on screen when you placed the order and the price at which the server actually accepted it. It happens because the price keeps moving between the moment you click and the moment the order is executed. Slippage can work against you or in your favour.
