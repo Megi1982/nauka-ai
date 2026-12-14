@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft for review |
+| **Status** | Approved |
 | **Owner** | Design lead |
 | **Last updated** | 2026-12-14 |
 | **Based on** | UX audit of Deal Ticket v1 ([live demo](https://deal-ticket.onrender.com)) |

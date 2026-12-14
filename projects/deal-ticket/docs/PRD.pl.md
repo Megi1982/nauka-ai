@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | Wersja robocza do przeglądu |
+| **Status** | Zatwierdzony |
 | **Właścicielka** | Design lead |
 | **Ostatnia aktualizacja** | 2026-12-14 |
 | **Na podstawie** | Audyt UX Deal Ticket v1 ([demo na żywo](https://deal-ticket.onrender.com)) |
