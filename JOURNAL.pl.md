@@ -8,6 +8,19 @@ Najnowszy wpis jest na górze. Wpisy dodaję komendą `/dziennik` w Claude Code.
 
 ---
 
+## 2026-12-14
+
+### Czego się nauczyłam
+Nauczyłam się pisać product requirements document (user stories, kryteria akceptacji itd. – Given/When/Then).
+
+### Co było trudne
+Nadal odnajdowanie się w narzędziu GitHub.
+
+### Pytanie na jutro
+Abyśmy przetestowali to, co zrobiliśmy dziś.
+
+---
+
 ## 2026-11-26
 
 ### Czego się nauczyłam

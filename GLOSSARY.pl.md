@@ -121,6 +121,11 @@ Usuwa lokalną gałąź, gdy jej praca jest już zmergowana. Małe `-d` to wersj
 - **Analogia z designu:** Usunięcie strony w Figmie dopiero po sprawdzeniu, że wszystkie jej ramki są przeniesione na główną stronę.
 - **Przykład:** `git branch -d fix/direction-after-instrument-change` → „Deleted branch … (was 3501582)”
 
+### git checkout
+Starsza komenda do przełączania gałęzi. `git checkout main` robi to samo co `git switch main`: podmienia pliki w folderze na wersję z tej gałęzi. Nic nie ginie, bo druga gałąź zachowuje swoje commity. Nowsze wersje Gita rozdzieliły `checkout` na `git switch` (gałęzie) i `git restore` (pliki), co jest czytelniejsze, ale `checkout` nadal działa i pojawia się w wielu tutorialach.
+- **Analogia z designu:** Jak przełączanie stron w pliku Figmy: na płótnie widzisz inną stronę, ale pozostałe nadal istnieją.
+- **Przykład:** `git checkout main` → „Switched to branch 'main'” po skończeniu pracy na `docs/prd-deal-ticket-v2`
+
 ### git fetch --prune
 `git fetch` pobiera z GitHuba najnowsze informacje (nowe commity i gałęzie), nie zmieniając Twoich plików. Opcja `--prune` dodatkowo usuwa lokalne zakładki do gałęzi (remote-tracking branches), których nie ma już na GitHubie. Porządkuje tylko Twoją kopię i nigdy niczego nie usuwa na serwerze.
 - **Analogia z designu:** Odświeżenie listy udostępnionych plików i usunięcie skrótów do plików, które ktoś już skasował z chmury.

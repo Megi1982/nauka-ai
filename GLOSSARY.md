@@ -121,6 +121,11 @@ Deletes a local branch once its work is merged. Small `-d` is the safe version: 
 - **Design analogy:** Deleting a Figma page only after checking that all its frames have been moved to the main page.
 - **Example:** `git branch -d fix/direction-after-instrument-change` → "Deleted branch … (was 3501582)"
 
+### git checkout
+The older command for switching branches. `git checkout main` does the same as `git switch main`: it swaps the files in your folder for the version on that branch. Nothing is lost, because the other branch keeps its commits. Newer Git versions split `checkout` into `git switch` (branches) and `git restore` (files), which is clearer, but `checkout` still works and you'll see it in many tutorials.
+- **Design analogy:** Like switching between pages in a Figma file: the canvas shows a different page, but the other pages are still there.
+- **Example:** `git checkout main` → "Switched to branch 'main'" after finishing work on `docs/prd-deal-ticket-v2`
+
 ### git fetch --prune
 `git fetch` downloads the latest information from GitHub (new commits and branches) without changing your files. The `--prune` option also removes remote-tracking branches that no longer exist on GitHub. It only tidies your local copy and never deletes anything on the server.
 - **Design analogy:** Refreshing the list of shared files and removing shortcuts to files someone has already deleted from the cloud.

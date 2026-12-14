@@ -8,6 +8,19 @@ The newest entry is at the top. Entries are added with the `/dziennik` command i
 
 ---
 
+## 2026-12-14
+
+### What I learned
+I learned how to write a product requirements document (user stories, acceptance criteria, etc. – Given/When/Then).
+
+### What was difficult
+Still finding my way around GitHub.
+
+### Question for tomorrow
+Let's test what we did today.
+
+---
+
 ## 2026-11-26
 
 ### What I learned
