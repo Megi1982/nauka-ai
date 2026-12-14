@@ -264,20 +264,40 @@ Zwijana sekcja, czyli znacznik HTML, który działa też w Markdownie na GitHubi
 - **Analogia z designu:** Jak zwinięta grupa warstw albo akordeon: treść jest, ale nie zajmuje miejsca, dopóki jej nie otworzysz.
 - **Przykład:** `<details><summary>🇵🇱 Wersja polska</summary>` … `</details>` w opisie pull requesta
 
+### Acceptance criteria
+Kryteria akceptacji, czyli warunki, które funkcja musi spełnić, żeby uznać ją za skończoną. Dobre kryteria da się przetestować: każdy, kto je sprawdzi, dostanie tę samą odpowiedź „tak” albo „nie”.
+- **Analogia z designu:** Jak checklista design QA: „padding 16 px, widoczny stan focus, kontrast co najmniej 4,5:1”, a nie „wygląda dobrze”.
+- **Przykład:** „Wtedy potencjalna strata wynosi 200,00 USD” w historii A1 w `projects/deal-ticket/docs/PRD.pl.md`
+
 ### Frontmatter
 Blok ustawień na samej górze pliku Markdown, między dwiema liniami `---`. Programy czytają go jako konfigurację; nie jest wyświetlany jako część tekstu.
 - **Analogia z designu:** Jak właściwości warstwy w Figmie: niewidoczne na canvasie, ale decydują, jak element się zachowuje.
 - **Przykład:** `---` / `name: dziennik` / `---` na górze pliku `SKILL.md`
+
+### Given / When / Then
+Stały format zapisu kryteriów akceptacji: **Given** (zakładając) sytuacja wyjściowa, **When** (gdy) użytkownik coś robi, **Then** (wtedy) oczekiwany wynik. Każda linijka przekłada się niemal wprost na test automatyczny.
+- **Analogia z designu:** Jak adnotacja flow w prototypie: ekran startowy, interakcja, ekran docelowy.
+- **Przykład:** „Zakładając EUR/USD, Buy, 1 lot po 1.08500, gdy otwieram podsumowanie, wtedy depozyt wynosi 3 616,67 USD” w PRD
 
 ### Markdown
 Prosty sposób formatowania tekstu za pomocą znaków: `#` to nagłówek, `-` to punkt listy, a `**tekst**` to pogrubienie.
 - **Analogia z designu:** Jak style tekstu, tylko nadawane wpisanymi znakami zamiast wyboru z menu.
 - **Przykład:** `## Nagłówek` / `- punkt listy` / `**pogrubienie**`
 
+### PRD (Product Requirements Document)
+Dokument wymagań produktowych. Opisuje, co zbudować i dlaczego, zanim ktokolwiek zacznie budować: problem, użytkownika, cele i metryki, zakres, user stories i ryzyka. Mówi „co” i „dlaczego”, a nie „jak” w kodzie.
+- **Analogia z designu:** Jak brief projektowy, rozszerzony o mierzalne cele i testowalne kryteria ukończenia.
+- **Przykład:** `projects/deal-ticket/docs/PRD.md` (po angielsku) i `PRD.pl.md` (po polsku)
+
 ### README
 „Strona główna” repozytorium. GitHub automatycznie wyświetla plik `README.md` na stronie głównej repozytorium.
 - **Analogia z designu:** Okładka pliku w Figmie: to pierwsze, co ludzie widzą.
 - **Przykład:** `README.md` (angielski) i `README.pl.md` (polski) w tym repozytorium
+
+### User story
+Historia użytkownika, czyli krótki opis potrzeby z jego perspektywy: „Jako [użytkownik] chcę [coś], żeby [powód]”. Utrzymuje uwagę na celu użytkownika, a nie na funkcji.
+- **Analogia z designu:** Jak job story albo „how might we” z warsztatu, zamienione w jednostkę pracy dla zespołu.
+- **Przykład:** „Jako trader chcę zobaczyć potencjalną stratę przed wysłaniem zlecenia, żeby wiedzieć, o jaką stawkę gram.” (historia A1 w PRD)
 
 ---
 
@@ -359,6 +379,11 @@ Narzędzia, czyli „ręce”, którymi Claude działa. Każdy krok na ekranie j
 Uzgodniony zestaw „okienek”, przez które frontend może o coś poprosić backend: jakie adresy istnieją, co wysłać i co wróci. Frontend nie musi wiedzieć, jak backend działa w środku.
 - **Analogia z designu:** Menu w restauracji: mówi, co możesz zamówić, ale nie pokazuje, jak kuchnia to przygotowuje.
 - **Przykład:** `GET /api/trade-default/EURUSD` w demo deal ticket
+
+### ARIA attributes
+Atrybuty HTML zaczynające się od `aria-`. Mówią technologiom wspomagającym, np. czytnikom ekranu, czym jest element albo w jakim jest stanie, gdy sam HTML tego nie mówi.
+- **Analogia z designu:** Jak adnotacje w pliku do handoffu, które wyjaśniają stany i role niewidoczne na statycznej makiecie.
+- **Przykład:** `aria-pressed="true"` na wybranym przycisku Buy; `aria-hidden="true"` na strzałce ▲, żeby czytnik ekranu ją pominął (PRD, sekcja D)
 
 ### Assertion
 Asercja, czyli jedno sprawdzenie w teście: „oczekuję, że ta wartość będzie dokładnie taka”. Jeśli nie jest, test nie przechodzi i pokazuje obie wartości obok siebie. `equal` porównuje proste wartości, a `deepEqual` całe obiekty, pole po polu.
@@ -466,7 +491,7 @@ Metoda HTTP, czyli rodzaj zapytania wysyłanego do serwera. **GET** znaczy „da
 - **Przykład:** `GET /api/instruments` / `POST /api/orders`
 
 ### HTTP status code
-Kod odpowiedzi HTTP, czyli liczba, którą serwer odsyła z każdą odpowiedzią, żeby powiedzieć, jak poszło: **200** OK, **201** utworzono, **400** błędne zapytanie (np. błąd walidacji), **404** nie znaleziono.
+Kod odpowiedzi HTTP, czyli liczba, którą serwer odsyła z każdą odpowiedzią, żeby powiedzieć, jak poszło: **200** OK, **201** utworzono, **400** błędne zapytanie (np. błąd walidacji), **404** nie znaleziono, **409** konflikt (żądanie kłóci się z bieżącym stanem, np. cena przesunęła się ponad tolerancję poślizgu).
 - **Analogia z designu:** Jak stany komponentu: default, success, error, empty. Każdy wymaga osobnego projektu.
 - **Przykład:** `/api/trade-default/USDJPY` zwraca `404`, więc szuflada pokazuje pusty stan.
 
@@ -585,6 +610,11 @@ Walidacja, czyli sprawdzanie, czy dane mają sens, np. czy stop loss jest poniż
 - **Analogia z designu:** Błędy inline w formularzu (frontend) kontra finalna akceptacja przed wydaniem (backend): pierwsze pomaga użytkownikowi, drugie gwarantuje jakość.
 - **Przykład:** `400 {"errors":["Stop loss must be below the entry price"]}`
 
+### WCAG (Web Content Accessibility Guidelines)
+Międzynarodowy standard dostępności stron internetowych, podzielony na ponumerowane kryteria sukcesu na poziomach A, AA i AAA. Zwykle celem jest poziom AA.
+- **Analogia z designu:** Jak zasady dostępności w design systemie, tylko wspólne dla całego internetu i często wymagane prawem.
+- **Przykład:** SC 1.4.1 Use of Color: Buy i Sell nie mogą różnić się tylko kolorem, dlatego v2 dodaje strzałki ▲ i ▼. SC 1.4.3: kontrast tekstu co najmniej 4,5:1.
+
 ---
 
 ## Trading
@@ -594,15 +624,35 @@ Każdy instrument ma dwie ceny. **Bid** to cena, po której możesz sprzedać, a
 - **Analogia z designu:** Jak kantor, który pokazuje dwa kursy: „kupujemy” i „sprzedajemy”. Zawsze dostajesz ten mniej korzystny.
 - **Przykład:** `GET /api/instruments` zwraca dla EUR/USD `"bid": 1.08493, "ask": 1.08503`; pola Bid i Ask nad przełącznikiem Buy/Sell pokazują je na żywo.
 
+### ESMA and retail client
+**ESMA** (Europejski Urząd Nadzoru Giełd i Papierów Wartościowych) to unijny regulator rynków finansowych. **Klient detaliczny** to osoba prywatna handlująca własnymi pieniędzmi, w odróżnieniu od klienta profesjonalnego. Zasady ESMA chronią klientów detalicznych, np. ograniczając dźwignię na CFD.
+- **Analogia z designu:** Jak wytyczne platformy (iOS Human Interface Guidelines), których trzeba przestrzegać, żeby w ogóle wypuścić produkt dla tej grupy.
+- **Przykład:** PRD stosuje limity ESMA dla klientów detalicznych: 30:1 dla głównych par walutowych i 20:1 dla złota.
+
+### Leverage
+Dźwignia pozwala otworzyć pozycję większą niż wpłacone pieniądze. Przy dźwigni 30:1 1 USD depozytu kontroluje 30 USD pozycji. Mnoży tak samo zyski, jak i straty.
+- **Analogia z designu:** Jak komponent użyty na 30 ekranach: jedna zmiana ma 30-krotny efekt, na plus albo na minus.
+- **Przykład:** 1 lot EUR/USD jest wart 108 500 USD; przy 30:1 wymaga 3 616,67 USD depozytu.
+
 ### Lot
 Jednostka wielkości pozycji. Standardowy lot na rynku walutowym to 100 000 jednostek waluty bazowej (np. 100 000 EUR dla EUR/USD), więc 0.5 lota to połowa tej kwoty. Dla złota jeden lot to zwykle 100 uncji.
 - **Analogia z designu:** Jak jednostka siatki (np. 8 px): nie wymiarujesz elementów dowolnymi liczbami, tylko wielokrotnościami ustalonej jednostki bazowej.
 - **Przykład:** Pole „Size (lots)” i `"size": 1.0` w `data/trades.json`
 
+### Margin
+Depozyt zabezpieczający, czyli pieniądze, które broker odkłada z konta, żeby utrzymać otwartą pozycję. To nie opłata: wraca po zamknięciu pozycji. Wymagany depozyt = wartość pozycji ÷ dźwignia.
+- **Analogia z designu:** Jak kaucja za wypożyczony sprzęt na sesję zdjęciową: odzyskujesz ją, ale w międzyczasie nie możesz jej wydać.
+- **Przykład:** Złoto, 1 lot po 2330.40 z dźwignią 20:1: 100 × 2330,40 ÷ 20 = 11 652,00 USD (PRD, historia A2)
+
 ### Pip
 Standardowa jednostka małych ruchów ceny. Dla większości par walutowych to 4. miejsce po przecinku (0.0001), a dla par z jenem japońskim 2. miejsce (0.01). Dla złota brokerzy stosują różne konwencje; w demo to 0.1. Odległości stop lossa i take profitu podaje się zwykle w pipsach, bo „20 pipsów” znaczy to samo niezależnie od wysokości ceny.
 - **Analogia z designu:** Jak krok przesuwania strzałkami w Figmie (1 px albo 10 px z Shiftem): stała jednostka ruchu, dzięki której łatwo porównać odległości.
 - **Przykład:** `"pipSize": 0.0001` dla EUR/USD w `data/instruments.json`; `tradeDefault.js` mnoży `stopLossPips × pipSize`, żeby zamienić pipsy na cenę.
+
+### Requote
+Ponowna wycena. Gdy cena zmieni się za bardzo między wysłaniem a wykonaniem zlecenia, platforma go nie wykonuje, tylko pokazuje nową cenę i pyta, czy ją akceptujesz.
+- **Analogia z designu:** Jak wycena z drukarni, która się zmieniła, bo podrożał papier: pytają przed drukiem, a nie po.
+- **Przykład:** Buy EUR/USD z ceną żądaną 1.08500 i tolerancją 2 pipsy; ask na serwerze to 1.08530 (3 pipsy gorzej), więc API odpowiada `409` z nową ceną (PRD, historia C2).
 
 ### Slippage
 Poślizg cenowy, czyli różnica między ceną widzianą na ekranie w chwili składania zlecenia a ceną, po której serwer faktycznie je przyjął. Powstaje, bo cena zmienia się między kliknięciem a wykonaniem zlecenia. Poślizg może działać na Twoją niekorzyść albo na korzyść.
