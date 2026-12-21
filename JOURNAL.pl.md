@@ -8,6 +8,19 @@ Najnowszy wpis jest na górze. Wpisy dodaję komendą `/dziennik` w Claude Code.
 
 ---
 
+## 2026-12-21
+
+### Czego się nauczyłam
+Dziś poprawki accessibility.
+
+### Co było trudne
+Skupić się dziś na tym, co robię.
+
+### Pytanie na jutro
+Powtórka i sprawdzian wiedzy z dziś.
+
+---
+
 ## 2026-12-14
 
 ### Czego się nauczyłam

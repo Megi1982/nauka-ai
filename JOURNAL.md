@@ -8,6 +8,19 @@ The newest entry is at the top. Entries are added with the `/dziennik` command i
 
 ---
 
+## 2026-12-21
+
+### What I learned
+Today: accessibility fixes.
+
+### What was difficult
+Staying focused today on what I was doing.
+
+### Question for tomorrow
+A review and a knowledge check on today's material.
+
+---
+
 ## 2026-12-14
 
 ### What I learned

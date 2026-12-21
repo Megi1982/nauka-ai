@@ -136,6 +136,11 @@ Pokazuje historię commitów: kto, kiedy, co i dlaczego zmienił.
 - **Analogia z designu:** Panel historii wersji w Figmie.
 - **Przykład:** `git log --oneline`
 
+### git restore
+Odrzuca niezapisane w commicie zmiany w pliku i przywraca wersję z ostatniego commita. Nie da się tego cofnąć, bo tych zmian nigdy nie było w Gicie, więc najpierw sprawdź je przez `git status` i `git diff`.
+- **Analogia z designu:** Jak „Przywróć ostatnio zapisaną wersję” w pliku: wszystko od ostatniego zapisu znika.
+- **Przykład:** `git restore projects/deal-ticket/data/orders.json` usunęło 9 testowych zleceń zapisanych podczas ręcznych testów.
+
 ### git revert
 Cofa commit przez dodanie **nowego** commita, który robi dokładnie odwrotność. Pierwotny commit zostaje w historii. To bezpieczny sposób cofania czegoś, co już zostało wysłane na GitHuba. Alternatywa, czyli usunięcie commita (`git reset`, a potem `git push --force`), przepisuje historię: może popsuć kopie gałęzi u innych osób i wymazuje ślad tego, co się stało.
 - **Analogia z designu:** Jak zapisanie w historii wersji Figmy nowej wersji „przywrócono poprzedni wygląd” zamiast wymazywania wersji z historii.

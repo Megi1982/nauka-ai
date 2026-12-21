@@ -136,6 +136,11 @@ Shows the commit history: who changed what, when, and why.
 - **Design analogy:** The version history panel in Figma.
 - **Example:** `git log --oneline`
 
+### git restore
+Throws away uncommitted changes in a file and brings back the version from the last commit. It can't be undone, because those changes were never saved in Git, so check with `git status` and `git diff` first.
+- **Design analogy:** Like "Revert to last saved version" on a file: everything since the last save is gone.
+- **Example:** `git restore projects/deal-ticket/data/orders.json` removed 9 test orders saved during manual testing.
+
 ### git revert
 Undoes a commit by adding a **new** commit that does the exact opposite. The original commit stays in history. That's the safe way to undo something that's already been pushed. The alternative, deleting a commit (`git reset` followed by `git push --force`), rewrites history: it can break other people's copies of the branch and erases the record of what happened.
 - **Design analogy:** Like saving a new version "restored previous look" in Figma's version history, instead of erasing versions from the history.
