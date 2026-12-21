@@ -240,6 +240,11 @@ Wbudowana w GitHuba usługa do automatyzacji, np. CI. W pliku workflow opisujesz
 - **Analogia z designu:** Jak plugin w Figmie, który uruchamia się sam przy każdej publikacji pliku, zamiast żeby ktoś klikał go ręcznie.
 - **Przykład:** Zakładka „Actions” na stronie repozytorium na GitHubie
 
+### Issue
+Zgłoszenie na GitHubie dotyczące jednego problemu albo zadania: błędu, pomysłu, punktu z backlogu. Ma tytuł, opis, etykiety i własną dyskusję, a pull request może je automatycznie zamknąć dopiskiem „Closes #numer”.
+- **Analogia z designu:** Jak ticket w Jirze albo komentarz przypięty do ramki, tylko że mieszka tuż obok kodu.
+- **Przykład:** Issue do punktu B1 z backlogu PRD, „Arrow keys in the Buy/Sell radio group”
+
 ### Pull request (PR)
 Propozycja na GitHubie, żeby połączyć zmiany z Twojej gałęzi z inną (zwykle z `main`). To miejsce na dyskusję i code review.
 - **Analogia z designu:** Pokazanie brancha do review, zanim scalisz go z głównym plikiem.
@@ -273,6 +278,11 @@ Zwijana sekcja, czyli znacznik HTML, który działa też w Markdownie na GitHubi
 Kryteria akceptacji, czyli warunki, które funkcja musi spełnić, żeby uznać ją za skończoną. Dobre kryteria da się przetestować: każdy, kto je sprawdzi, dostanie tę samą odpowiedź „tak” albo „nie”.
 - **Analogia z designu:** Jak checklista design QA: „padding 16 px, widoczny stan focus, kontrast co najmniej 4,5:1”, a nie „wygląda dobrze”.
 - **Przykład:** „Wtedy potencjalna strata wynosi 200,00 USD” w historii A1 w `projects/deal-ticket/docs/PRD.pl.md`
+
+### Backlog
+Lista zadań, które zostały znalezione i opisane, ale nie są jeszcze zaplanowane. Czekają tam, aż ktoś zdecyduje się je zrobić, dzięki czemu nic nie ginie, a bieżąca praca nie rozrasta się bez kontroli.
+- **Analogia z designu:** Jak ramka „parking lot” w Figmie albo FigJamie: dobre pomysły trafiają tam, żeby nie wykoleiły bieżącego projektu.
+- **Przykład:** Sekcja 10 w `projects/deal-ticket/docs/PRD.pl.md`, punkt B1 (klawisze strzałek w grupie Buy/Sell)
 
 ### Frontmatter
 Blok ustawień na samej górze pliku Markdown, między dwiema liniami `---`. Programy czytają go jako konfigurację; nie jest wyświetlany jako część tekstu.
@@ -420,6 +430,11 @@ Logika biznesowa, czyli reguły i obliczenia, dzięki którym aplikacja robi to,
 - **Analogia z designu:** Jak zasady projektowe produktu: decydują, co się dzieje, niezależnie od tego, w jakim narzędziu czy na jakim ekranie je stosujesz.
 - **Przykład:** `backend/tradeDefault.js` liczy Trade default z historii transakcji (najczęstszy kierunek, mediana wielkości, SL i TP).
 
+### Contrast ratio
+Współczynnik kontrastu, czyli o ile jaśniejszy jest jaśniejszy z dwóch kolorów: od 1:1 (identyczne) do 21:1 (czarny na białym). WCAG AA wymaga co najmniej 4,5:1 dla zwykłego tekstu i 3:1 dla dużego. Liczy się go z luminancji względnej, a nie ocenia na oko.
+- **Analogia z designu:** To samo, co sprawdza plugin do kontrastu w Figmie, tylko jako liczba, którą da się przetestować.
+- **Przykład:** Biały tekst na starym czerwonym Sell `#e5484d` miał 3,91:1 (nie spełnia). Na `#c9363b` ma 5,15:1 (spełnia).
+
 ### Data access layer
 Warstwa dostępu do danych, czyli jedyna część aplikacji, która czyta i zapisuje bazę danych. Reszta kodu prosi ją o dane, zamiast samodzielnie otwierać pliki, więc gdyby baza się kiedyś zmieniła (np. na PostgreSQL), trzeba by zmienić tylko tę warstwę.
 - **Analogia z designu:** Jak jedno źródło prawdy w bibliotece komponentów: każdy plik się do niego odwołuje, więc zmianę robisz w jednym miejscu.
@@ -439,6 +454,11 @@ Zależność, czyli cudzy, gotowy kod, z którego korzysta Twój projekt, np. bi
 Wdrożenie, czyli opublikowanie aplikacji tak, żeby działała na serwerze w internecie, a nie tylko na Twoim komputerze. Zwykle oznacza: pobranie kodu, instalację zależności (build) i uruchomienie serwera.
 - **Analogia z designu:** Jak przejście od prototypu, który klikasz u siebie, do działającego produktu, który otworzy każdy, kto ma link.
 - **Przykład:** Publikacja demo deal ticket na Render
+
+### Design token
+Nazwana decyzja projektowa (kolor, odstęp, promień zaokrąglenia) zapisana raz i używana wszędzie przez nazwę zamiast wartości. W CSS to często zmienne (custom properties), np. `--sell`. Rozdzielenie tokenu według roli (tekst kontra wypełnienie) pozwala poprawić jedno użycie bez psucia innego.
+- **Analogia z designu:** Dokładnie to samo co zmienne albo style w Figmie.
+- **Przykład:** `--sell` (czerwony dla tekstu na ciemnym tle) i `--sell-fill` (ciemniejszy czerwony dla wypełnionych przycisków) w `frontend/styles.css`
 
 ### Disabled state
 Stan nieaktywny przycisku lub pola: nie reaguje na kliknięcia i jest wyszarzony. W HTML to atrybut `disabled`. Używa się go, gdy akcja jeszcze nie ma sensu, a etykieta powinna mówić, co zrobić, żeby ją odblokować.
@@ -484,6 +504,11 @@ Funkcja, czyli nazwany fragment kodu wielokrotnego użytku, który robi jedną r
 Wywołanie funkcji, czyli uruchomienie jej przez wpisanie nazwy z nawiasami, np. `renderPrices()`. Funkcja może wywoływać inne funkcje, więc jedno wywołanie potrafi uruchomić cały łańcuch w ustalonej kolejności. Żeby zrozumieć logikę, zacznij od punktu startowego i czytaj, która funkcja wywołuje którą.
 - **Analogia z designu:** Jak user flow: jeden ekran prowadzi do następnego w określonej kolejności, a czytasz go od ekranu startowego.
 - **Przykład:** `init()` → `onInstrumentChange()` → `renderPrices()`, `fetchTradeDefault()`, `renderSuggestion()`, `setDrawer(true)` w `frontend/app.js`
+
+### Headless browser
+Prawdziwa przeglądarka (np. Chrome) uruchomiona bez widocznego okna i sterowana z terminala. Przydaje się do zrzutów ekranu i automatycznego sprawdzania, jak strona naprawdę się wyświetla.
+- **Analogia z designu:** Jak eksport ramki do PNG bez otwierania pliku w aplikacji.
+- **Przykład:** `Google Chrome --headless=new --screenshot=kolor.png http://localhost:3000` i wersja w skali szarości do sprawdzenia strzałek Buy/Sell
 
 ### Hosting
 Usługa, która wynajmuje Ci komputer (serwer) w internecie, gdzie Twoja aplikacja działa przez całą dobę. Darmowe plany mają zwykle ograniczenia, np. aplikacja zasypia, gdy nikt z niej nie korzysta, a zapisane przez nią pliki nie są trwałe.
@@ -580,6 +605,11 @@ Czysta funkcja, czyli funkcja, która tylko przyjmuje dane i zwraca wynik. Nie c
 - **Analogia z designu:** Jak komponent w design systemie: te same propsy zawsze dają ten sam wygląd, gdziekolwiek go wstawisz.
 - **Przykład:** `calculateTradeDefault(instrument, trades, price)` w `backend/tradeDefault.js`
 
+### Radio group (role="radio")
+Grupa opcji, z których można wybrać dokładnie jedną. W HTML to natywne `<input type="radio">` albo przyciski z `role="radiogroup"` / `role="radio"` i `aria-checked`. Czytniki ekranu ogłaszają „przycisk radiowy, 1 z 2, zaznaczony”, a użytkownicy oczekują, że klawisze strzałek przełączają opcje.
+- **Analogia z designu:** Segmented control: wybór jednej opcji automatycznie odznacza drugą.
+- **Przykład:** Przełącznik Buy/Sell w `frontend/index.html`. `aria-pressed` byłby tu błędem, bo służy do niezależnych przełączników.
+
 ### Regression
 Regresja, czyli błąd polegający na tym, że coś, co wcześniej działało, przestaje działać po zmianie. **Test regresji** sprawdza po poprawce, czy reszta aplikacji nadal działa, a nie tylko naprawiony fragment.
 - **Analogia z designu:** Poprawiasz odstępy w jednym komponencie, a psuje się layout na trzech ekranach, które go używają.
@@ -589,6 +619,16 @@ Regresja, czyli błąd polegający na tym, że coś, co wcześniej działało, p
 Zapytanie i odpowiedź. **Request** to wiadomość, którą frontend (albo curl) wysyła do serwera: adres, metoda HTTP i czasem dane. **Response** to to, co serwer odsyła: kod statusu i zwykle dane w formacie JSON. Każda interakcja z API to jeden request i jedna odpowiedź.
 - **Analogia z designu:** Jak zlecenie projektowe i oddana makieta: jedna strona prosi, druga odpowiada.
 - **Przykład:** Request `GET /api/trade-default/XAUUSD` → odpowiedź `200` z `{ "side": "buy", "size": 0.2, ... }`
+
+### Roving tabindex
+Technika obsługi klawiatury dla grup takich jak przyciski radiowe albo paski narzędzi: Tabem da się dojść tylko do jednego elementu grupy (`tabindex="0"`), pozostałe mają `tabindex="-1"`, a klawisze strzałek przesuwają fokus wewnątrz grupy. Tab wchodzi do całej grupy albo z niej wychodzi jednym krokiem.
+- **Analogia z designu:** Jak grupa komponentów w prototypie, do której wchodzisz raz i poruszasz się po niej strzałkami, zamiast przeskakiwać Tabem przez każdą warstwę.
+- **Przykład:** Punkt B1 z backlogu PRD: w kolejności Taba powinien być tylko wybrany przycisk Buy albo Sell.
+
+### Screen reader
+Czytnik ekranu, czyli oprogramowanie, które czyta zawartość ekranu na głos (albo na monitorze brajlowskim) osobom niewidomym i słabowidzącym. Odczytuje dostępną nazwę, rolę i stan każdego elementu, więc HTML i ARIA muszą je poprawnie opisywać. Na Macu to VoiceOver (Cmd + F5).
+- **Analogia z designu:** Użytkownik, który poznaje Twój projekt wyłącznie przez nazwy warstw i adnotacje, nigdy przez warstwę wizualną.
+- **Przykład:** VoiceOver czyta przycisk Buy jako „Buy, przycisk radiowy, zaznaczony” i pomija ▲ dzięki `aria-hidden="true"`.
 
 ### Server
 Serwer, czyli program, który czeka na zapytania i na nie odpowiada. Podczas pracy działa na Twoim komputerze (localhost), a na produkcji na komputerze w centrum danych.

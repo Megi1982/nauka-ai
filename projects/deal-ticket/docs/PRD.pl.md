@@ -91,8 +91,9 @@ Zmiana w API: `POST /api/orders` przyjmuje `requestedPrice`, `slippageToleranceP
 ### D. Strzałki przy Buy/Sell
 
 - Buy pokazuje **▲**, a Sell **▼** obok etykiety, dodatkowo do koloru.
-- Dla czytników ekranu strzałki są dekoracją (`aria-hidden="true"`). Tekst przycisku („Buy” / „Sell”) pozostaje jego dostępną nazwą, a wybraną stronę ogłasza `aria-pressed`.
-- Tekst i strzałki mają kontrast co najmniej 4,5:1 w obu stanach, wybranym i niewybranym.
+- Dla czytników ekranu strzałki są dekoracją (`aria-hidden="true"`). Tekst przycisku („Buy” / „Sell”) pozostaje jego dostępną nazwą.
+- Wybrana strona jest ogłaszana jako stan przycisku radiowego: przyciski tworzą `role="radiogroup"` z przyciskami `role="radio"` i `aria-checked`, bo Buy i Sell się wykluczają. *(Zmienione podczas implementacji z `aria-pressed`, który służy do niezależnych przełączników).*
+- Tekst i strzałki mają kontrast co najmniej 4,5:1 w obu stanach, wybranym i niewybranym. Żeby to osiągnąć, wypełnione przyciski Sell mają ciemniejszy czerwony, `--sell-fill: #c9363b`: biały tekst ma na nim kontrast 5,15:1 (wcześniej 3,91:1).
 
 ## 5. Poza zakresem
 
@@ -176,7 +177,7 @@ Kryteria mają format **Given / When / Then** (Zakładając / Gdy / Wtedy), wię
 
 **D1. Jako trader z zaburzeniami widzenia barw chcę odróżnić Buy od Sell bez koloru, żeby nie wybrać złej strony.**
 - **Zakładając** ekran w skali szarości, **wtedy** Buy pokazuje ▲, a Sell ▼, i da się je odróżnić.
-- **Zakładając** czytnik ekranu, **gdy** fokus jest na przycisku strony, **wtedy** czytnik odczytuje „Buy” albo „Sell” oraz stan wciśnięcia, a nie odczytuje symbolu strzałki.
+- **Zakładając** czytnik ekranu, **gdy** fokus jest na przycisku strony, **wtedy** czytnik odczytuje „Buy” albo „Sell” oraz stan zaznaczenia, a nie odczytuje symbolu strzałki.
 - **Zakładając** oba stany (wybrany i niewybrany), **wtedy** kontrast tekstu i strzałki wynosi co najmniej 4,5:1.
 
 ## 7. Ryzyka
@@ -204,8 +205,29 @@ Pull requesty w kolejności od najmniejszego ryzyka:
 | # | Pull request | Co zmienia | Dlaczego w tej kolejności |
 |---|---|---|---|
 | 0 | `docs/prd-deal-ticket-v2` | Ten PRD | Tylko dokumentacja |
-| 1 | Strzałki Buy/Sell (D) | HTML, CSS, atrybuty aria | Zmiana czysto wizualna, łatwa do wycofania |
+| 1 | Strzałki Buy/Sell (D) | HTML, CSS, atrybuty aria, kontrast wypełnionego przycisku Sell | Zmiana czysto wizualna, łatwa do wycofania |
 | 2 | Stany systemu (B) | `app.js` i style | Bez zmiany API |
 | 3 | Obliczanie ryzyka, zysku i depozytu (A, logika) | Nowy moduł w backendzie z testami, dźwignia i wielkość kontraktu w `instruments.json` | Najpierw logika i testy, jeszcze bez UI |
 | 4 | Podsumowanie i Confirm (A, UI) | Ekran podsumowania oparty na PR 3 | Zmienia przepływ składania zlecenia |
 | 5 | Slippage i requote (C) | Kontrakt `POST /api/orders` (tolerancja, 409 z nową ceną, najwyżej jeden requote), ekran requote, cena wykonania w potwierdzeniu | Największe ryzyko: zmienia API i logikę wykonania |
+
+## 10. Backlog
+
+Punkty znalezione podczas pracy nad v2, które są poza zakresem v2. Każdy dostaje GitHub Issue.
+
+### B1. Klawisze strzałek w grupie Buy/Sell
+
+*Znalezione podczas budowania PR 1. Priorytet: niski. Rozmiar: mały (tylko `app.js`).*
+
+Buy i Sell tworzą grupę radio, więc czytniki ekranu ogłaszają je jako przyciski radiowe. Użytkownicy oczekują wtedy, że zadziałają klawisze strzałek, tak jak opisuje [wzorzec WAI-ARIA dla grupy radio](https://www.w3.org/WAI/ARIA/apg/patterns/radio/). Teraz między przyciskami przechodzi się tylko Tabem. Z ticketu nadal da się korzystać z klawiatury (WCAG 2.1.1 jest spełnione), ale kontrolka nie zachowuje się tak, jak obiecuje jej rola.
+
+**Jako osoba korzystająca z klawiatury albo czytnika ekranu chcę przełączać Buy i Sell klawiszami strzałek, żeby wybór kierunku działał jak każda inna grupa radio.**
+- **Zakładając** fokus na Sell, **gdy** naciskam → albo ↓, **wtedy** fokus przechodzi na Buy, a Buy zostaje wybrany.
+- **Zakładając** fokus na Buy, **gdy** naciskam ← albo ↑, **wtedy** fokus przechodzi na Sell, a Sell zostaje wybrany.
+- **Zakładając** fokus na Buy, **gdy** naciskam → albo ↓, **wtedy** fokus wraca na Sell, a Sell zostaje wybrany (i analogicznie w drugą stronę).
+- **Zakładając** fokus na niewybranym przycisku, **gdy** naciskam Spację, **wtedy** ten przycisk zostaje wybrany.
+- **Zakładając**, że żadna strona nie jest wybrana, **gdy** wchodzę Tabem do grupy, **wtedy** fokus trafia na Sell, pierwszy przycisk. **Zakładając**, że strona jest wybrana, **wtedy** fokus trafia na wybrany przycisk.
+- **Zakładając** fokus w grupie, **gdy** naciskam Tab, **wtedy** fokus opuszcza grupę: tylko jeden z dwóch przycisków jest w kolejności Taba (roving tabindex).
+- **Zakładając** stronę wybraną z klawiatury, **wtedy** przycisk zlecenia zmienia się dokładnie tak jak po kliknięciu.
+
+**Ryzyko:** klawisz strzałki zmienia kierunek transakcji, co ma większe znaczenie niż w zwykłym formularzu. Zabezpieczeniem przed wysłaniem jest podsumowanie zlecenia z Confirm (sekcja 4A).
