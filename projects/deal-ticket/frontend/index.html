@@ -25,8 +25,9 @@
       </div>
 
       <div class="side-toggle" role="radiogroup" aria-label="Direction">
-        <button type="button" class="side sell" data-side="sell" role="radio" aria-checked="false">Sell</button>
-        <button type="button" class="side buy" data-side="buy" role="radio" aria-checked="false">Buy</button>
+        <!-- The arrows give a second cue besides colour (WCAG 1.4.1). aria-hidden keeps screen readers to "Sell" / "Buy". -->
+        <button type="button" class="side sell" data-side="sell" role="radio" aria-checked="false"><span class="side-arrow" aria-hidden="true">▼</span>Sell</button>
+        <button type="button" class="side buy" data-side="buy" role="radio" aria-checked="false"><span class="side-arrow" aria-hidden="true">▲</span>Buy</button>
       </div>
 
       <label class="field">

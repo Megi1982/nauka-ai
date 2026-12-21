@@ -7,7 +7,8 @@
   --text: #e6edf3;
   --muted: #8b98a5;
   --buy: #1fb978;
-  --sell: #e5484d;
+  --sell: #e5484d;      /* red for text on dark backgrounds */
+  --sell-fill: #c9363b; /* darker red for filled buttons: white text on it is 5.15:1 (WCAG AA needs 4.5:1) */
   --accent: #4c8dff;
   --highlight: rgba(76, 141, 255, 0.35);
   --radius: 10px;
@@ -89,7 +90,9 @@ select:focus, input:focus { outline: none; border-color: var(--accent); }
   cursor: pointer;
 }
 .side.buy.is-active { background: var(--buy); border-color: var(--buy); color: #04140c; }
-.side.sell.is-active { background: var(--sell); border-color: var(--sell); color: #fff; }
+.side.sell.is-active { background: var(--sell-fill); border-color: var(--sell-fill); color: #fff; }
+/* The arrow inherits the button's text colour, so it has the same contrast as the label. */
+.side-arrow { display: inline-block; font-size: 0.75em; margin-right: 6px; vertical-align: 0.1em; }
 
 .submit {
   width: 100%;
@@ -101,7 +104,7 @@ select:focus, input:focus { outline: none; border-color: var(--accent); }
   cursor: pointer;
 }
 .submit.buy { background: var(--buy); color: #04140c; }
-.submit.sell { background: var(--sell); color: #fff; }
+.submit.sell { background: var(--sell-fill); color: #fff; }
 .submit:not(.buy):not(.sell) { background: var(--surface-2); color: var(--muted); }
 .submit:disabled { opacity: 0.6; cursor: not-allowed; }
 .submit.is-sending { cursor: wait; }

@@ -91,8 +91,9 @@ API change: `POST /api/orders` accepts `requestedPrice`, `slippageTolerancePips`
 ### D. Buy/Sell arrows
 
 - Buy shows **▲** and Sell shows **▼** next to the label, in addition to the colour.
-- The arrows are decorative for screen readers (`aria-hidden="true"`). The button text ("Buy" / "Sell") stays the accessible name, and the selected side is announced with `aria-pressed`.
-- Text and arrows meet a contrast of at least 4.5:1 in both states, selected and not selected.
+- The arrows are decorative for screen readers (`aria-hidden="true"`). The button text ("Buy" / "Sell") stays the accessible name.
+- The selected side is announced as a radio button state: the buttons are a `role="radiogroup"` of `role="radio"` buttons with `aria-checked`, because Buy and Sell exclude each other. *(Changed during implementation from `aria-pressed`, which is meant for independent toggle buttons.)*
+- Text and arrows meet a contrast of at least 4.5:1 in both states, selected and not selected. To meet it, filled Sell buttons use a darker red, `--sell-fill: #c9363b`: white text on it is 5.15:1 (it was 3.91:1).
 
 ## 5. Out of scope
 
@@ -176,7 +177,7 @@ Criteria use the **Given / When / Then** format so each one can be turned into a
 
 **D1. As a trader with colour vision deficiency, I want to tell Buy and Sell apart without colour, so I don't pick the wrong side.**
 - **Given** the screen in greyscale, **then** Buy shows ▲ and Sell shows ▼, and the two are distinguishable.
-- **Given** a screen reader, **when** focus is on a side button, **then** it reads "Buy" or "Sell" plus its pressed state, and does not read the arrow symbol.
+- **Given** a screen reader, **when** focus is on a side button, **then** it reads "Buy" or "Sell" plus its selected (checked) state, and does not read the arrow symbol.
 - **Given** both states (selected and not selected), **then** text and arrow contrast is at least 4.5:1.
 
 ## 7. Risks
@@ -204,8 +205,29 @@ Pull requests in order of risk, starting with the safest:
 | # | Pull request | What changes | Why in this order |
 |---|---|---|---|
 | 0 | `docs/prd-deal-ticket-v2` | This PRD | Docs only |
-| 1 | Buy/Sell arrows (D) | HTML, CSS, aria attributes | Visual only, easy to revert |
+| 1 | Buy/Sell arrows (D) | HTML, CSS, aria attributes, contrast of the filled Sell button | Visual only, easy to revert |
 | 2 | System states (B) | `app.js` and styles | No API change |
 | 3 | Risk, reward and margin calculation (A, logic) | New backend module with tests, leverage and contract size in `instruments.json` | Logic and tests first, no UI yet |
 | 4 | Order summary and Confirm (A, UI) | Summary screen built on PR 3 | Changes the order flow |
 | 5 | Slippage and requote (C) | `POST /api/orders` contract (tolerance, 409 with the new price, at most one requote), requote screen, fill price in the confirmation | Highest risk: changes the API and fill logic |
+
+## 10. Backlog
+
+Items found during v2 work that are outside the v2 scope. Each one gets a GitHub issue.
+
+### B1. Arrow keys in the Buy/Sell radio group
+
+*Found while building PR 1. Priority: low. Size: small (`app.js` only).*
+
+Buy and Sell are a radio group, so screen readers announce them as radio buttons. Users then expect the arrow keys to work, as the [WAI-ARIA radio group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) describes. Today only Tab moves between the two buttons. The ticket is still usable from the keyboard (WCAG 2.1.1 is met), but the control doesn't behave the way its role promises.
+
+**As a keyboard or screen reader user, I want to switch between Buy and Sell with the arrow keys, so the direction control behaves like every other radio group.**
+- **Given** focus on Sell, **when** I press → or ↓, **then** focus moves to Buy and Buy becomes selected.
+- **Given** focus on Buy, **when** I press ← or ↑, **then** focus moves to Sell and Sell becomes selected.
+- **Given** focus on Buy, **when** I press → or ↓, **then** focus wraps to Sell and Sell becomes selected (and the same the other way round).
+- **Given** focus on a button that isn't selected, **when** I press Space, **then** it becomes selected.
+- **Given** no side is selected, **when** I Tab into the group, **then** focus lands on Sell, the first button. **Given** a side is selected, **then** focus lands on the selected button.
+- **Given** focus in the group, **when** I press Tab, **then** focus leaves the group: only one of the two buttons is in the Tab order (roving tabindex).
+- **Given** a side selected with the keyboard, **then** the order button updates exactly as after a click.
+
+**Risk:** an arrow key changes the trade direction, which matters more than in an ordinary form. The order summary with Confirm (section 4A) is the safety net before anything is sent.

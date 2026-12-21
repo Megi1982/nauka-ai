@@ -240,6 +240,11 @@ GitHub's built-in service for automation, such as CI. You describe in a workflow
 - **Design analogy:** Like a Figma plugin that runs on its own every time a file is published, instead of someone clicking it by hand.
 - **Example:** The "Actions" tab on the repository page on GitHub
 
+### Issue
+A ticket on GitHub for a single problem or task: a bug, an idea, a backlog item. It has a title, a description, labels and its own discussion, and a pull request can close it automatically with "Closes #number".
+- **Design analogy:** Like a Jira ticket or a comment pinned to a frame, but living right next to the code.
+- **Example:** The issue for PRD backlog item B1, "Arrow keys in the Buy/Sell radio group"
+
 ### Pull request (PR)
 A proposal on GitHub to merge changes from your branch into another one (usually `main`). It's the place for discussion and code review.
 - **Design analogy:** Presenting a design branch for review before merging it into the main file.
@@ -273,6 +278,11 @@ An HTML tag that also works in Markdown on GitHub. It hides content behind one c
 Conditions a feature must meet to count as done. Good ones are testable: anyone can check them and get the same yes or no answer.
 - **Design analogy:** Like a design QA checklist: "16 px padding, focus state visible, contrast at least 4.5:1", rather than "looks good".
 - **Example:** "Then the potential loss is 200.00 USD" in story A1 of `projects/deal-ticket/docs/PRD.md`
+
+### Backlog
+A list of work that's been found and described, but isn't planned yet. Items wait there until someone decides to do them, so nothing gets lost and current work doesn't grow without control.
+- **Design analogy:** Like a "parking lot" frame in Figma or FigJam: good ideas go there so they don't derail the current design.
+- **Example:** Section 10 of `projects/deal-ticket/docs/PRD.md`, item B1 (arrow keys in the Buy/Sell group)
 
 ### Frontmatter
 A block of settings at the very top of a Markdown file, between two `---` lines. Programs read it as configuration; it isn't shown as part of the text.
@@ -420,6 +430,11 @@ The rules and calculations that make the application do its actual job, as oppos
 - **Design analogy:** Like the design principles behind a product: they decide what happens, whatever tool or screen you apply them in.
 - **Example:** `backend/tradeDefault.js` calculates the Trade default from trade history (most frequent side, median size, SL and TP).
 
+### Contrast ratio
+How much lighter the lighter of two colours is, from 1:1 (identical) to 21:1 (black on white). WCAG AA requires at least 4.5:1 for normal text and 3:1 for large text. It's calculated from relative luminance, not judged by eye.
+- **Design analogy:** The same check a contrast plugin does in Figma, as a number you can test.
+- **Example:** White text on the old Sell red `#e5484d` was 3.91:1 (fails). On `#c9363b` it's 5.15:1 (passes).
+
 ### Data access layer
 The one part of the application that reads and writes the database. The rest of the code asks it for data instead of opening files itself, so if the database ever changed (e.g. to PostgreSQL), only this layer would need to change.
 - **Design analogy:** Like a single source of truth in a component library: every file links to it, so a change is made in one place.
@@ -439,6 +454,11 @@ Someone else's ready-made code that your project uses, e.g. a library. Listed in
 Publishing an application so it runs on a server on the internet, not just on your own computer. A deploy usually means: download the code, install dependencies (build) and start the server.
 - **Design analogy:** Like going from a prototype you click through locally to a live product that anyone with the link can open.
 - **Example:** Publishing the deal ticket demo on Render
+
+### Design token
+A named design decision (a colour, spacing, radius) stored once and used everywhere by name instead of by value. In CSS these are often custom properties like `--sell`. Splitting a token by role (text vs fill) lets you fix one use without breaking another.
+- **Design analogy:** Exactly the same as variables or styles in Figma.
+- **Example:** `--sell` (red for text on dark backgrounds) and `--sell-fill` (darker red for filled buttons) in `frontend/styles.css`
 
 ### Disabled state
 A state of a button or field in which it can't be used: it doesn't react to clicks and looks muted. In HTML it's the `disabled` attribute. It's used when an action doesn't make sense yet, and the label should say what to do to unlock it.
@@ -484,6 +504,11 @@ A named, reusable piece of code that does one job. It can take inputs (parameter
 Running a function by writing its name with brackets, e.g. `renderPrices()`. A function can call other functions, so one call can start a whole chain in a set order. To follow the logic, start from the entry point and read which function calls which.
 - **Design analogy:** Like a user flow: one screen leads to the next in a defined order, and you read it from the starting screen.
 - **Example:** `init()` → `onInstrumentChange()` → `renderPrices()`, `fetchTradeDefault()`, `renderSuggestion()`, `setDrawer(true)` in `frontend/app.js`
+
+### Headless browser
+A real browser (e.g. Chrome) running without a visible window, controlled from the terminal. Useful for screenshots and automated checks of how a page really renders.
+- **Design analogy:** Like exporting a frame to PNG without opening the file in the app.
+- **Example:** `Google Chrome --headless=new --screenshot=kolor.png http://localhost:3000`, plus a greyscale version to check the Buy/Sell arrows
 
 ### Hosting
 A service that rents you a computer (server) on the internet that runs your application around the clock. Free plans usually have limits, e.g. the app goes to sleep when nobody uses it and files written by it aren't kept.
@@ -580,6 +605,11 @@ A function that only takes data in and gives a result back. It doesn't read file
 - **Design analogy:** Like a component in a design system: the same props always give the same look, wherever you place it.
 - **Example:** `calculateTradeDefault(instrument, trades, price)` in `backend/tradeDefault.js`
 
+### Radio group (role="radio")
+A set of options where exactly one can be chosen. In HTML it's either native `<input type="radio">` or buttons with `role="radiogroup"` / `role="radio"` and `aria-checked`. Screen readers announce "radio button, 1 of 2, selected", and users expect the arrow keys to move between options.
+- **Design analogy:** A segmented control: picking one option automatically deselects the other.
+- **Example:** The Buy/Sell toggle in `frontend/index.html`. `aria-pressed` would be wrong here, because it's for independent toggles.
+
 ### Regression
 A bug where something that used to work stops working after a change. A **regression test** checks, after a fix, that the rest of the app still works, not only the fixed part.
 - **Design analogy:** You fix the spacing in one component, and it breaks the layout on three screens that use it.
@@ -589,6 +619,16 @@ A bug where something that used to work stops working after a change. A **regres
 A **request** is a message the frontend (or curl) sends to the server: an address, an HTTP method and sometimes data. A **response** is what the server sends back: a status code and usually data in JSON. Every interaction with an API is one request and one response.
 - **Design analogy:** Like a design request and a delivered mockup: one side asks, the other answers.
 - **Example:** Request `GET /api/trade-default/XAUUSD` → response `200` with `{ "side": "buy", "size": 0.2, ... }`
+
+### Roving tabindex
+A keyboard technique for groups like radio buttons or toolbars: only one item in the group is reachable with Tab (`tabindex="0"`), the rest have `tabindex="-1"`, and the arrow keys move focus inside the group. Tab moves in or out of the whole group in one step.
+- **Design analogy:** Like a component group in a prototype that you enter once and then move around with arrows, instead of tabbing through every layer.
+- **Example:** PRD backlog item B1: only the selected Buy or Sell button should be in the Tab order.
+
+### Screen reader
+Software that reads the screen aloud (or on a braille display) for blind and low-vision people. It reads the accessible name, role and state of each element, so the HTML and ARIA have to describe them correctly. On a Mac it's VoiceOver (Cmd + F5).
+- **Design analogy:** A user who experiences your design only through its layer names and annotations, never the visuals.
+- **Example:** VoiceOver reads the Buy button as "Buy, radio button, selected" and skips the ▲ because of `aria-hidden="true"`.
 
 ### Server
 A program that waits for requests and answers them. During development it runs on your own computer (localhost); in production it runs on a computer in a data center.
