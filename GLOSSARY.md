@@ -151,6 +151,11 @@ Shows the current state of the repository: which branch you're on, which files h
 - **Design analogy:** A quick look at the file's status before handoff: what's done and what's still in progress.
 - **Example:** `git status`
 
+### git switch -c (creating a branch)
+Creates a new branch from the place you're on and switches to it in one step. Plain `git switch name` only moves to a branch that already exists. It's the newer, clearer version of `git checkout -b`.
+- **Design analogy:** Like "Create branch" in Figma: a copy of the current state where you can work without touching the main file.
+- **Example:** `git switch -c feature/system-states` → "Switched to a new branch 'feature/system-states'", made from `main` before step 2 of the Deal Ticket v2 PRD
+
 ### HEAD
 A "you are here" marker that points to the commit you're currently working on.
 - **Design analogy:** The version that's currently open in the version history.
@@ -342,6 +347,11 @@ A file in the repository with instructions for Claude. Claude reads it at the st
 A line at the end of a commit message that marks a co-author. GitHub shows all co-authors next to the commit.
 - **Design analogy:** Crediting collaborators in a case study.
 - **Example:** `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+
+### Harness
+The software around an AI model that gives it tools (files, commands, a browser), a "think → act → check" loop, permissions (permission prompts, manual/auto modes), and memory and context (CLAUDE.md, autocompact). The model on its own only reads and writes text; the harness lets it act. The harness is the model's immediate surroundings. The ecosystem is everything you can plug into it (MCP servers, skills, other agents). A second meaning: an "eval harness", a set-up for testing models automatically.
+- **Design analogy:** The model is the engine, and the harness is the whole car: steering wheel, brakes, dashboard and seat belts. Or a workstation with its tools and safety rules, while the ecosystem is the whole office.
+- **Example:** Claude Code is a harness: "Ran 1 shell command", the "Do you want to proceed?" prompt and manual mode are its work, not the model's.
 
 ### Permission modes
 Settings that decide how much Claude can do without asking for my approval. I switch between them with the **Shift + Tab** shortcut; the current mode is shown at the bottom of the screen.

@@ -151,6 +151,11 @@ Pokazuje bieżący stan repozytorium: na jakiej gałęzi jesteś, które pliki s
 - **Analogia z designu:** Szybki rzut oka na status pliku przed handoffem: co jest gotowe, a co jeszcze w toku.
 - **Przykład:** `git status`
 
+### git switch -c (creating a branch)
+Tworzy nową gałąź od miejsca, w którym jesteś, i od razu się na nią przełącza. Samo `git switch nazwa` tylko przechodzi na gałąź, która już istnieje. To nowsza i czytelniejsza wersja `git checkout -b`.
+- **Analogia z designu:** Jak „Create branch” w Figmie: kopia aktualnego stanu, na której pracujesz bez ruszania pliku głównego.
+- **Przykład:** `git switch -c feature/system-states` → „Switched to a new branch 'feature/system-states'”, utworzona od `main` przed krokiem 2 z PRD Deal Ticket v2
+
 ### HEAD
 Znacznik „jesteś tutaj”, który wskazuje commit, na którym teraz pracujesz.
 - **Analogia z designu:** Wersja aktualnie otwarta w historii wersji.
@@ -342,6 +347,11 @@ Plik w repozytorium z instrukcjami dla Claude'a. Claude czyta go na początku ka
 Linia na końcu opisu commita, która oznacza współautora. GitHub pokazuje przy commicie wszystkich współautorów.
 - **Analogia z designu:** Wymienienie współpracowników w case study.
 - **Przykład:** `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+
+### Harness
+Oprogramowanie wokół modelu AI, które daje mu narzędzia (pliki, komendy, przeglądarka), pętlę „pomyśl → zrób → sprawdź”, uprawnienia (pytania o zgodę, tryby manual/auto) oraz pamięć i kontekst (CLAUDE.md, autocompact). Sam model tylko czyta i pisze tekst, a harness pozwala mu działać. Harness to bezpośrednie otoczenie modelu. Ekosystem to wszystko, co można do niego podłączyć (serwery MCP, skille, inne agenty). Drugie znaczenie: „eval harness”, czyli zestaw do automatycznego testowania modeli.
+- **Analogia z designu:** Model to silnik, a harness to cały samochód, czyli kierownica, hamulce, deska rozdzielcza i pasy. Albo stanowisko pracy z narzędziami i zasadami BHP, a ekosystem to całe biuro.
+- **Przykład:** Claude Code to harness: „Ran 1 shell command”, pytanie „Do you want to proceed?” i tryb manual to jego praca, a nie samego modelu.
 
 ### Permission modes
 Tryby uprawnień, które decydują, ile Claude może zrobić bez pytania mnie o zgodę. Przełączam je skrótem **Shift + Tab**; aktualny tryb widać na dole ekranu.

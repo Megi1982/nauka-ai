@@ -8,6 +8,19 @@ Najnowszy wpis jest na górze. Wpisy dodaję komendą `/dziennik` w Claude Code.
 
 ---
 
+## 2026-12-22
+
+### Czego się nauczyłam
+Że to ja podejmuję decyzje projektowe, jak coś ma się wyświetlać, i to jest najważniejsza część. A mogę pozostawić Claude pisanie kodu i jego optymalizację.
+
+### Co było trudne
+Miałam problem z zobaczeniem zmian odnośnie wybudzania serwera. Musiałam zamknąć wszystkie karty i poprosić Claude, aby zresetował pewne ustawienia, abym mogła zobaczyć ten stan wygaszenia, zanim serwer się uruchomi.
+
+### Pytanie na jutro
+Sprawdzenie wiedzy z dziś.
+
+---
+
 ## 2026-12-21
 
 ### Czego się nauczyłam

@@ -8,6 +8,19 @@ The newest entry is at the top. Entries are added with the `/dziennik` command i
 
 ---
 
+## 2026-12-22
+
+### What I learned
+That I'm the one who makes the design decisions about how things should be displayed, and that's the most important part. I can leave writing the code and optimising it to Claude.
+
+### What was difficult
+I had trouble seeing the changes to the server wake-up. I had to close all my tabs and ask Claude to reset some settings, so I could see the sleeping state before the server started.
+
+### Question for tomorrow
+A knowledge check on today's material.
+
+---
+
 ## 2026-12-21
 
 ### What I learned
