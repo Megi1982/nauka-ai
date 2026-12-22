@@ -435,6 +435,16 @@ Logika biznesowa, czyli reguły i obliczenia, dzięki którym aplikacja robi to,
 - **Analogia z designu:** Jak zasady projektowe produktu: decydują, co się dzieje, niezależnie od tego, w jakim narzędziu czy na jakim ekranie je stosujesz.
 - **Przykład:** `backend/tradeDefault.js` liczy Trade default z historii transakcji (najczęstszy kierunek, mediana wielkości, SL i TP).
 
+### Chrome DevTools Protocol (CDP)
+Kanał, przez który Chrome DevTools rozmawiają z przeglądarką. Może z niego korzystać także skrypt: otworzyć stronę, kliknąć, odczytać, co jest na ekranie, zasymulować wolną albo brakującą sieć i zrobić zrzuty ekranu. Dzięki temu da się sprawdzić stany, które trwają tylko kilka sekund.
+- **Analogia z designu:** Jak prototyp, który sam się przeklikuje i zapisuje każdy ekran, zamiast żebyś za każdym razem klikała go ręcznie.
+- **Przykład:** Sprawdzenie stanów systemu w deal tickecie: skrypt klika „Place order” pięć razy przy „Slow 3G” i potwierdza, że zapisało się tylko jedno zlecenie.
+
+### Cold start
+Wolna pierwsza odpowiedź serwera, który zasnął. Darmowe plany hostingu wyłączają aplikację po okresie bez ruchu i włączają ją przy kolejnej wizycie, co może trwać nawet minutę.
+- **Analogia z designu:** Jak otwieranie ogromnego pliku w Figmie, którego nie ruszałaś od tygodni: pierwsze ładowanie trwa, potem wszystko działa szybko.
+- **Przykład:** Deal ticket na Render zasypia po 15 minutach; strona pokazuje „Starting the demo server…”, gdy pierwsze ładowanie trwa dłużej niż 3 s.
+
 ### Contrast ratio
 Współczynnik kontrastu, czyli o ile jaśniejszy jest jaśniejszy z dwóch kolorów: od 1:1 (identyczne) do 21:1 (czarny na białym). WCAG AA wymaga co najmniej 4,5:1 dla zwykłego tekstu i 3:1 dla dużego. Liczy się go z luminancji względnej, a nie ocenia na oko.
 - **Analogia z designu:** To samo, co sprawdza plugin do kontrastu w Figmie, tylko jako liczba, którą da się przetestować.
@@ -495,6 +505,11 @@ Wbudowana funkcja przeglądarki, która wysyła zapytanie HTTP do serwera i czek
 - **Analogia z designu:** Kelner, który zanosi zamówienie do kuchni i przynosi danie.
 - **Przykład:** `fetch('/api/instruments')`
 
+### Fieldset
+Element HTML, który grupuje pola formularza. Ustawienie na nim `disabled` blokuje naraz wszystkie pola w środku.
+- **Analogia z designu:** Jak zablokowanie w Figmie całej grupy warstw zamiast każdej warstwy osobno.
+- **Przykład:** `<fieldset id="fields" disabled>` w `index.html`; `app.js` blokuje go podczas ładowania aplikacji i wysyłania zlecenia.
+
 ### Frontend
 Część aplikacji działająca w przeglądarce, którą użytkownik widzi i klika: HTML (struktura), CSS (wygląd) i JavaScript (zachowanie).
 - **Analogia z designu:** Ekrany z Twojego pliku Figma, tylko działające: wireframe (HTML), styl wizualny (CSS) i interakcje z prototypu (JavaScript).
@@ -530,6 +545,11 @@ Kod odpowiedzi HTTP, czyli liczba, którą serwer odsyła z każdą odpowiedzią
 - **Analogia z designu:** Jak stany komponentu: default, success, error, empty. Każdy wymaga osobnego projektu.
 - **Przykład:** `/api/trade-default/USDJPY` zwraca `404`, więc szuflada pokazuje pusty stan.
 
+### Idempotency
+Idempotencja: operacja jest idempotentna, gdy wykonanie jej dwa razy daje ten sam efekt co jeden raz. Przy zleceniach oznacza to, że powtórzone żądanie (np. po utraconej odpowiedzi) nie tworzy drugiego zlecenia. Typowe narzędzie to klucz idempotencji: unikalny identyfikator każdej próby, który serwer zapisuje tylko raz.
+- **Analogia z designu:** Jak „Publish library” w Figmie: dwukrotne kliknięcie nie publikuje dwóch kopii tych samych komponentów.
+- **Przykład:** Punkt B2 w backlogu PRD deal ticketu: po zerwanym połączeniu „Try again” mógłby zapisać to samo zlecenie dwa razy; zapobiegłby temu `idempotencyKey`.
+
 ### JavaScript
 Język programowania stron internetowych: sprawia, że są interaktywne (reagują na kliknięcia, pobierają dane, zmieniają treść). **Uwaga:** Java to zupełnie inny język. Podobne są tylko nazwy, z historycznych powodów marketingowych.
 - **Analogia z designu:** To, co zamienia statyczną makietę w klikalny prototyp.
@@ -539,6 +559,11 @@ Język programowania stron internetowych: sprawia, że są interaktywne (reaguj�
 Tekstowy format zapisywania i przesyłania danych jako par „klucz: wartość” i list. Czytelny dla ludzi i dla programów, najczęstszy format odpowiedzi API.
 - **Analogia z designu:** Jak design tokeny wyeksportowane do pliku: uporządkowane, nazwane wartości.
 - **Przykład:** `{ "symbol": "EURUSD", "side": "buy", "size": 1 }`
+
+### Live region (role="status", role="alert")
+Fragment strony, którego zmiany czytnik ekranu odczytuje sam, bez przechodzenia tam przez użytkownika. `role="status"` czeka na przerwę w tym, co czytnik mówi; `role="alert"` przerywa, więc służy do błędów. Element musi być na stronie, zanim zmieni się jego tekst, inaczej czytnik może go pominąć.
+- **Analogia z designu:** Jak toast z powiadomieniem, tylko dla osób, które nie widzą ekranu.
+- **Przykład:** `#wake` (role="status") dla „Starting the demo server…” i `#error` (role="alert") dla „Your order was not placed” w `index.html`.
 
 ### localhost and port
 **localhost** to adres Twojego własnego komputera. **Port** to numer „drzwi”, przy których nasłuchuje konkretny program. `localhost:3000` znaczy „program na moim komputerze, który czeka przy drzwiach numer 3000”.
@@ -559,6 +584,11 @@ Mediana i dominanta, czyli proste statystyki użyte w demo jako heurystyka (regu
 Funkcja, którą serwer uruchamia przy każdym zapytaniu, zanim trafi ono do właściwego endpointu. Każde middleware wykonuje jedną czynność przygotowawczą, np. odczytuje JSON albo wysyła pliki, a potem przekazuje zapytanie dalej.
 - **Analogia z designu:** Jak etapy, przez które przechodzi projekt przed review: sprawdzenie pisowni i kontrastu, stosowane tak samo do każdego pliku.
 - **Przykład:** `app.use(express.json())` (odczytuje treść JSON do `req.body`) i `app.use(express.static(...))` (wysyła pliki frontendu) w `server.js`
+
+### Network throttling
+Celowe spowolnienie albo odcięcie sieci w przeglądarce, żeby zobaczyć, jak strona zachowuje się przy słabym połączeniu. W Chrome DevTools jest w zakładce Network (np. „Slow 3G”, „Offline”).
+- **Analogia z designu:** Jak sprawdzenie projektu na tanim telefonie w słońcu, a nie tylko na skalibrowanym monitorze.
+- **Przykład:** „Offline” przed złożeniem zlecenia pokazuje „We couldn't reach the server. Your order was not placed.”, a po kilku sekundach „Prices paused, reconnecting…”.
 
 ### Node.js
 Program, który uruchamia JavaScript poza przeglądarką. To ten sam silnik JavaScriptu co w przeglądarce (V8 z Chrome'a), tylko uruchomiony bezpośrednio na komputerze. Dzięki temu można w nim pisać backend, w tym samym języku co frontend.
@@ -599,6 +629,11 @@ Wartość odstająca, czyli taka, która bardzo różni się od pozostałych, np
 **package.json** to „dowód osobisty” projektu: nazwa, komenda startowa i lista zależności. **package-lock.json** zapisuje dokładne zainstalowane wersje, żeby każdy dostał te same. Oba pliki trafiają do commita.
 - **Analogia z designu:** package.json to lista bibliotek, z których korzysta plik, a package-lock.json przypina ich dokładne wersje.
 - **Przykład:** `"start": "node backend/server.js"` w `package.json`
+
+### prefers-reduced-motion
+Zapytanie medialne CSS, które mówi, że użytkownik poprosił system o mniej ruchu (np. bo animacje wywołują u niego zawroty głowy). Strona może wtedy pokazać nieruchomą wersję zamiast animacji.
+- **Analogia z designu:** Jak wariant komponentu „reduce motion” w design systemie.
+- **Przykład:** W `styles.css` pasek postępu przy komunikacie o wybudzaniu przesuwa się; przy `prefers-reduced-motion: reduce` stoi w miejscu.
 
 ### Production
 Produkcja, czyli działająca wersja aplikacji, którą otwierają prawdziwi użytkownicy, w odróżnieniu od wersji na Twoim komputerze (lokalnej), służącej do pracy i testów. Zmiany trafiają na produkcję dopiero po sprawdzeniu.
@@ -654,6 +689,11 @@ Stan, czyli to, co aplikacja „pamięta” w danej chwili: co jest wybrane, co 
 Program, który znajduje pliki z testami, uruchamia je i raportuje, co przeszło, a co nie. Node.js ma taki wbudowany (`node:test`), więc nie trzeba dodawać żadnej zależności. `node --test` sam szuka plików typu `*.test.js` albo wszystkiego w folderze `test/`.
 - **Analogia z designu:** Jak osoba prowadząca sesję badania użyteczności: trzyma się scenariusza, notuje każdy wynik i pisze podsumowanie.
 - **Przykład:** `npm test` → `ℹ pass 9` / `ℹ fail 0`
+
+### Timeout
+Limit czasu, przez jaki program na coś czeka, np. na odpowiedź serwera. Po jego upływie przestaje czekać i zgłasza błąd. W przeglądarce robi to `AbortSignal.timeout(ms)` przekazany do `fetch`.
+- **Analogia z designu:** Jak time box spotkania: gdy czas minie, przerywacie i decydujecie, co dalej, zamiast czekać w nieskończoność.
+- **Przykład:** `LOAD_TIMEOUT_MS = 90000` w `app.js`: po 90 s bez instrumentów pojawia się błąd ładowania z „Try again”. Zlecenia celowo nie mają limitu czasu, żeby „not placed” nigdy nie było zgadywaniem.
 
 ### Validation (client and server)
 Walidacja, czyli sprawdzanie, czy dane mają sens, np. czy stop loss jest poniżej ceny przy zleceniu Buy. We **frontendzie** daje użytkownikowi szybki feedback, a w **backendzie** chroni dane, bo każdy może ominąć przeglądarkę i wysłać zapytanie bezpośrednio.

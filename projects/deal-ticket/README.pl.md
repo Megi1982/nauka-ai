@@ -60,3 +60,19 @@ npm start     # uruchamia serwer
 Potem otwórz http://localhost:3000.
 
 Żeby wyczyścić zapisane zlecenia, zastąp zawartość `data/orders.json` przez `[]`.
+
+## Testowanie stanów systemu
+
+Ekran wyjaśnia każde czekanie i każdą awarię (PRD, sekcja 4B). Część tych stanów zdarza się tylko w hostowanym demo, dlatego serwer ma dwa przełączniki tylko do testów. Są wyłączone, dopóki nie ustawisz ich przy starcie serwera:
+
+| Co chcesz zobaczyć | Uruchom serwer tak | Potem |
+|---|---|---|
+| Komunikat „Starting the demo server” | `DEMO_SLOW_START_MS=10000 npm start` | Otwórz stronę: komunikat pojawi się po 3 s i zniknie po 10 s |
+| Błąd ładowania po 90 s | `DEMO_SLOW_START_MS=100000 npm start` | Poczekaj 90 s na błąd, potem kliknij **Try again** |
+| Błąd zlecenia po stronie serwera (5xx) | `DEMO_FAIL_ORDERS=1 npm start` | Złóż zlecenie |
+
+Wolny start liczy czas od pierwszego zapytania do API, tak jak uśpiony hosting, który budzi się, gdy ktoś wejdzie na stronę. Żeby zobaczyć go ponownie, uruchom serwer od nowa.
+
+Dwa kolejne stany wymagają Chrome DevTools → zakładka **Network**, menu throttlingu (zwykle „No throttling”):
+- **„Sending…”**: wybierz „Slow 3G” i złóż zlecenie.
+- **Brak połączenia**: wybierz „Offline” i złóż zlecenie. Po około 6 sekundach pod cenami pojawi się „Prices paused, reconnecting…”.

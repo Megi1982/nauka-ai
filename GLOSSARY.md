@@ -435,6 +435,16 @@ The rules and calculations that make the application do its actual job, as oppos
 - **Design analogy:** Like the design principles behind a product: they decide what happens, whatever tool or screen you apply them in.
 - **Example:** `backend/tradeDefault.js` calculates the Trade default from trade history (most frequent side, median size, SL and TP).
 
+### Chrome DevTools Protocol (CDP)
+The channel Chrome DevTools use to talk to the browser. A script can use it too: open a page, click, read what's on the screen, simulate a slow or missing network and take screenshots. That makes it possible to check states that only last a few seconds.
+- **Design analogy:** Like a prototype that clicks through itself and records every screen, instead of you clicking it by hand each time.
+- **Example:** The check of the deal ticket system states: a script clicks "Place order" five times on "Slow 3G" and confirms that only one order was saved.
+
+### Cold start
+The slow first response from a server that had gone to sleep. Free hosting plans switch apps off after a quiet period and start them again on the next visit, which can take up to a minute.
+- **Design analogy:** Like opening a huge Figma file you haven't touched for weeks: the first load takes a while, after that it's fast.
+- **Example:** The deal ticket on Render sleeps after 15 minutes; the page shows "Starting the demo server…" if the first load takes longer than 3 s.
+
 ### Contrast ratio
 How much lighter the lighter of two colours is, from 1:1 (identical) to 21:1 (black on white). WCAG AA requires at least 4.5:1 for normal text and 3:1 for large text. It's calculated from relative luminance, not judged by eye.
 - **Design analogy:** The same check a contrast plugin does in Figma, as a number you can test.
@@ -495,6 +505,11 @@ A built-in browser function that sends an HTTP request to the server and waits f
 - **Design analogy:** The waiter carrying an order to the kitchen and bringing back the dish.
 - **Example:** `fetch('/api/instruments')`
 
+### Fieldset
+An HTML element that groups form fields. Setting `disabled` on it disables every field inside at once.
+- **Design analogy:** Like locking a whole group of layers in Figma instead of each layer separately.
+- **Example:** `<fieldset id="fields" disabled>` in `index.html`; `app.js` locks it while the app is loading and while an order is being sent.
+
 ### Frontend
 The part of the application that runs in the browser and that the user sees and clicks: HTML (structure), CSS (look) and JavaScript (behaviour).
 - **Design analogy:** The screens from your Figma file, but working: wireframe (HTML), visual style (CSS) and prototype interactions (JavaScript).
@@ -530,6 +545,11 @@ A number the server sends back with every response to say how it went: **200** O
 - **Design analogy:** Like the states of a component: default, success, error, empty. Each one needs its own design.
 - **Example:** `/api/trade-default/USDJPY` returns `404`, so the drawer shows an empty state.
 
+### Idempotency
+An operation is idempotent when doing it twice has the same effect as doing it once. For orders, it means a repeated request (e.g. after a lost reply) doesn't create a second order. The usual tool is an idempotency key: a unique id per attempt, which the server saves only once.
+- **Design analogy:** Like "Publish library" in Figma: clicking it twice doesn't publish two copies of the same components.
+- **Example:** Backlog item B2 in the deal ticket PRD: after a dropped connection, "Try again" could save the same order twice; an `idempotencyKey` would prevent it.
+
 ### JavaScript
 The programming language of web pages: it makes them interactive (reacting to clicks, fetching data, changing content). **Note:** Java is a completely different language. Only the names are similar, for historical marketing reasons.
 - **Design analogy:** What turns a static mockup into a clickable prototype.
@@ -539,6 +559,11 @@ The programming language of web pages: it makes them interactive (reacting to cl
 A text format for storing and sending data as "key: value" pairs and lists. Readable for both people and programs, and the most common format for API responses.
 - **Design analogy:** Like design tokens exported to a file: structured, named values.
 - **Example:** `{ "symbol": "EURUSD", "side": "buy", "size": 1 }`
+
+### Live region (role="status", role="alert")
+A part of the page whose changes a screen reader reads out without the user moving there. `role="status"` waits for a pause in what the reader is saying; `role="alert"` interrupts, so it's for errors. The element must already be on the page before its text changes, or readers may miss it.
+- **Design analogy:** Like a toast notification, but for people who don't see the screen.
+- **Example:** `#wake` (role="status") for "Starting the demo server…" and `#error` (role="alert") for "Your order was not placed" in `index.html`.
 
 ### localhost and port
 **localhost** is the address of your own computer. A **port** is the number of a "door" on it where a specific program listens. `localhost:3000` means "the program on my computer that listens on door 3000".
@@ -559,6 +584,11 @@ Simple statistics used in the demo as a heuristic (a rule of thumb). **Mode** is
 A function the server runs on every request before it reaches the right endpoint. Each middleware does one preparatory job, such as reading JSON or serving files, and then passes the request on.
 - **Design analogy:** Like the steps a design goes through before review: a spellcheck and a contrast check, applied the same way to every file.
 - **Example:** `app.use(express.json())` (reads the JSON body into `req.body`) and `app.use(express.static(...))` (serves the frontend files) in `server.js`
+
+### Network throttling
+Deliberately slowing down or cutting off the network in the browser, to see how a page behaves on a weak connection. In Chrome DevTools it's in the Network tab (e.g. "Slow 3G", "Offline").
+- **Design analogy:** Like checking a design on a cheap phone in sunlight, not only on your calibrated monitor.
+- **Example:** "Offline" before placing an order shows "We couldn't reach the server. Your order was not placed." and, after a few seconds, "Prices paused, reconnecting…".
 
 ### Node.js
 A program that runs JavaScript outside the browser. It's the same JavaScript engine that runs in the browser (V8 from Chrome), just started directly on the computer. That's why you can write a backend in it, in the same language as the frontend.
@@ -599,6 +629,11 @@ A value that is very different from the rest, e.g. a single unusually large trad
 **package.json** is the project's "ID card": its name, start command and list of dependencies. **package-lock.json** records the exact versions that were installed, so everyone gets the same ones. Both are committed.
 - **Design analogy:** package.json is the list of libraries a file uses; package-lock.json pins their exact versions.
 - **Example:** `"start": "node backend/server.js"` in `package.json`
+
+### prefers-reduced-motion
+A CSS media query that tells you the user asked their system for less motion (e.g. because animation makes them dizzy). The page can then show a still version instead of an animation.
+- **Design analogy:** Like a "reduce motion" variant of a component in the design system.
+- **Example:** In `styles.css` the progress bar of the wake-up message slides; with `prefers-reduced-motion: reduce` it stands still.
 
 ### Production
 The live version of an app that real users open, as opposed to the version on your own computer (local) used for development and testing. Changes reach production only after they've been checked.
@@ -654,6 +689,11 @@ A **test case** is one concrete rule to check: given this input, expect that res
 A program that finds test files, runs them and reports what passed and what failed. Node.js has one built in (`node:test`), so no extra dependency is needed. `node --test` automatically looks for files such as `*.test.js` or anything in a `test/` folder.
 - **Design analogy:** Like the person running a usability session: they follow the script, note each result and write the summary.
 - **Example:** `npm test` → `ℹ pass 9` / `ℹ fail 0`
+
+### Timeout
+A limit on how long a program waits for something, e.g. a server's reply. After that it stops waiting and reports an error. In the browser, `AbortSignal.timeout(ms)` passed to `fetch` does it.
+- **Design analogy:** Like the time box of a meeting: when it's up, you stop and decide what to do next instead of waiting forever.
+- **Example:** `LOAD_TIMEOUT_MS = 90000` in `app.js`: after 90 s without instruments, the loading error with "Try again" appears. Orders have no timeout on purpose, so "not placed" is never a guess.
 
 ### Validation (client and server)
 Checking that data makes sense, e.g. a stop loss below the price for a Buy order. In the **frontend** it gives quick feedback to the user; in the **backend** it protects the data, because anyone can bypass the browser and send a request directly.
