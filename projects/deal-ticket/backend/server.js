@@ -13,6 +13,24 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json()); // lets us read JSON sent in POST requests
 app.use(express.static(path.join(__dirname, '..', 'frontend'))); // serves the ① frontend files
 
+// --- Test-only switches (PRD section 7: "simulate a slow response locally") ---
+// Both are off unless you set them when starting the server, e.g. DEMO_SLOW_START_MS=10000 npm start
+// DEMO_SLOW_START_MS: API requests wait until this many ms after the first API request,
+//   like a sleeping host that wakes up when someone visits. Restart the server to test again.
+// DEMO_FAIL_ORDERS=1: every POST /api/orders answers 500, to test the error state.
+const SLOW_START_MS = Number(process.env.DEMO_SLOW_START_MS) || 0;
+const FAIL_ORDERS = process.env.DEMO_FAIL_ORDERS === '1';
+let awakeAt = null;
+
+if (SLOW_START_MS) {
+  app.use('/api', (req, res, next) => {
+    awakeAt ??= Date.now() + SLOW_START_MS;
+    const wait = awakeAt - Date.now();
+    if (wait > 0) setTimeout(next, wait);
+    else next();
+  });
+}
+
 // --- Fake live prices (kept in memory, never real market data) ---
 const instruments = db.getInstruments();
 const mids = Object.fromEntries(instruments.map((i) => [i.symbol, i.basePrice]));
@@ -65,6 +83,8 @@ app.get('/api/trade-default/:symbol', (req, res) => {
 
 // POST /api/orders -> validate and save an order (only written to a file, no real trading)
 app.post('/api/orders', (req, res) => {
+  if (FAIL_ORDERS) return res.status(500).json({ error: 'Simulated server error (DEMO_FAIL_ORDERS=1)' });
+
   const { symbol, side, size, stopLoss, takeProfit } = req.body || {};
   const instrument = findInstrument(symbol);
   const errors = [];
@@ -105,4 +125,6 @@ app.post('/api/orders', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Deal Ticket demo running at http://localhost:${PORT}`);
+  if (SLOW_START_MS) console.log(`Test switch: slow start, API waits ${SLOW_START_MS} ms after the first request`);
+  if (FAIL_ORDERS) console.log('Test switch: every order fails with 500');
 });

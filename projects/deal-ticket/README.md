@@ -60,3 +60,19 @@ npm start     # starts the server
 Then open http://localhost:3000.
 
 To reset saved orders, replace the contents of `data/orders.json` with `[]`.
+
+## Test the system states
+
+The screen explains every wait and every failure (PRD section 4B). Some of these states only happen on the hosted demo, so the server has two test-only switches. They're off unless you set them when starting the server:
+
+| What you want to see | Start the server with | Then |
+|---|---|---|
+| "Starting the demo server" message | `DEMO_SLOW_START_MS=10000 npm start` | Open the page: the message appears after 3 s and disappears after 10 s |
+| Loading error after 90 s | `DEMO_SLOW_START_MS=100000 npm start` | Wait 90 s for the error, then click **Try again** |
+| Order error from the server (5xx) | `DEMO_FAIL_ORDERS=1 npm start` | Place an order |
+
+The slow start counts from the first API request, like a sleeping host waking up when someone visits. Restart the server to see it again.
+
+Two more states need Chrome DevTools → **Network** tab, throttling menu (normally "No throttling"):
+- **"Sending…"**: choose "Slow 3G", then place an order.
+- **No connection**: choose "Offline", then place an order. After about 6 seconds, "Prices paused, reconnecting…" appears under the prices.

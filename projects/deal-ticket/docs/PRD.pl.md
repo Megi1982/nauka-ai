@@ -6,7 +6,7 @@
 |---|---|
 | **Status** | Zatwierdzony |
 | **Właścicielka** | Design lead |
-| **Ostatnia aktualizacja** | 2026-12-14 |
+| **Ostatnia aktualizacja** | 2026-12-22 |
 | **Na podstawie** | Audyt UX Deal Ticket v1 ([demo na żywo](https://deal-ticket.onrender.com)) |
 
 > **Zastrzeżenie.** Deal Ticket to demo do nauki, pokazujące **fikcyjną** platformę tradingową. Ceny, wielkości kontraktów i wartości konta są zmyślone. Limity dźwigni odpowiadają zasadom ESMA dla klientów detalicznych tylko po to, żeby demo zachowywało się realistycznie. Nic tutaj nie jest prawdziwym handlem ani poradą finansową.
@@ -76,7 +76,9 @@ Każdy stan mówi, **co się dzieje** i **co użytkownik może zrobić**.
 | **Wysyłanie zlecenia** | Między kliknięciem Confirm a odpowiedzią | Etykieta przycisku „Sending…”, formularz zablokowany | Brak. Nie da się wysłać zlecenia dwa razy |
 | **Błąd** | Awaria sieci, przekroczenie czasu albo błąd serwera (5xx) | Prosty opis, np. „We couldn't reach the server. Your order was not placed.” | **Try again**, z zachowaniem wpisanych wartości |
 
-Błędy walidacji (400) działają jak w v1 i pojawiają się przy polu, którego dotyczą.
+Błędy walidacji (400) działają jak w v1: komunikat pojawia się nad przyciskiem zlecenia. *(Doprecyzowane podczas implementacji: serwer zwraca same komunikaty, bez nazwy pola, więc pokazanie ich przy polu wymaga zmiany API. Przeniesione do backlogu, punkt B3).*
+
+*Dopóki nie ma podsumowania (PR 4), te stany dotyczą przycisku „Place order”: pokazuje on „Sending…”, a **Try again** ponownie sprawdza zlecenie z wartościami z formularza i aktualnymi cenami, a potem je wysyła. PR 4 przenosi oba zachowania na Confirm i podsumowanie.*
 
 ### C. Slippage
 
@@ -148,7 +150,7 @@ Kryteria mają format **Given / When / Then** (Zakładając / Gdy / Wtedy), wię
 **B3. Jako trader chcę wiedzieć, co poszło nie tak i co zrobić, żeby nie zgadywać, czy zlecenie zostało złożone.**
 - **Zakładając**, że żądanie zlecenia nie powiodło się z powodu sieci albo błędu 5xx, **wtedy** widzę komunikat, że zlecenie **nie zostało złożone**, i przycisk **Try again**.
 - **Zakładając**, że klikam **Try again**, **wtedy** podsumowanie otwiera się ponownie z moimi wartościami i aktualnymi cenami.
-- **Zakładając** błąd walidacji 400, **wtedy** komunikat pojawia się przy polu, którego dotyczy.
+- **Zakładając** błąd walidacji 400, **wtedy** komunikat pojawia się jak w v1, nad przyciskiem zlecenia. *(Komunikaty przy polach: backlog, punkt B3).*
 
 ### C. Slippage
 
@@ -206,7 +208,7 @@ Pull requesty w kolejności od najmniejszego ryzyka:
 |---|---|---|---|
 | 0 | `docs/prd-deal-ticket-v2` | Ten PRD | Tylko dokumentacja |
 | 1 | Strzałki Buy/Sell (D) | HTML, CSS, atrybuty aria, kontrast wypełnionego przycisku Sell | Zmiana czysto wizualna, łatwa do wycofania |
-| 2 | Stany systemu (B) | `app.js` i style | Bez zmiany API |
+| 2 | Stany systemu (B) | `app.js`, HTML i style oraz przełączniki testowe w `server.js` | Bez zmiany API |
 | 3 | Obliczanie ryzyka, zysku i depozytu (A, logika) | Nowy moduł w backendzie z testami, dźwignia i wielkość kontraktu w `instruments.json` | Najpierw logika i testy, jeszcze bez UI |
 | 4 | Podsumowanie i Confirm (A, UI) | Ekran podsumowania oparty na PR 3 | Zmienia przepływ składania zlecenia |
 | 5 | Slippage i requote (C) | Kontrakt `POST /api/orders` (tolerancja, 409 z nową ceną, najwyżej jeden requote), ekran requote, cena wykonania w potwierdzeniu | Największe ryzyko: zmienia API i logikę wykonania |
@@ -231,3 +233,33 @@ Buy i Sell tworzą grupę radio, więc czytniki ekranu ogłaszają je jako przyc
 - **Zakładając** stronę wybraną z klawiatury, **wtedy** przycisk zlecenia zmienia się dokładnie tak jak po kliknięciu.
 
 **Ryzyko:** klawisz strzałki zmienia kierunek transakcji, co ma większe znaczenie niż w zwykłym formularzu. Zabezpieczeniem przed wysłaniem jest podsumowanie zlecenia z Confirm (sekcja 4A).
+
+### B2. Nigdy dwa razy to samo zlecenie po utraconej odpowiedzi (idempotencja)
+
+*Znalezione podczas budowania PR 2. Priorytet: średni. Rozmiar: średni (`server.js`, `db.js`, `app.js`, zmiana API).*
+
+Frontend nigdy sam nie przestaje czekać na odpowiedź na zlecenie, więc przy zwykłej awarii komunikat „Your order was not placed” jest prawdziwy. Zostaje jedna luka: połączenie może zerwać się **po** zapisaniu zlecenia na serwerze, ale **zanim** odpowiedź dotrze do przeglądarki. Użytkownik widzi wtedy „not placed”, klika **Try again** i zlecenie zapisuje się dwa razy. Typowe rozwiązanie to klucz idempotencji: przeglądarka nadaje każdej próbie zlecenia unikalny identyfikator, a serwer zapisuje dany identyfikator tylko raz.
+
+**Jako trader chcę, żeby Try again był bezpieczny, żeby zerwane połączenie nigdy nie zostawiło mnie z dwiema pozycjami zamiast jednej.**
+- **Zakładając** formularz zlecenia, **gdy** klikam przycisk zlecenia (po PR 4: Confirm), **wtedy** żądanie zawiera nowy `idempotencyKey`.
+- **Zakładając** nieudane żądanie, **gdy** klikam **Try again**, **wtedy** żądanie zawiera **ten sam** klucz.
+- **Zakładając**, że serwer zapisał już zlecenie z tym kluczem, **gdy** ten sam klucz przychodzi ponownie, **wtedy** serwer nie zapisuje nic nowego i odpowiada zapisanym zleceniem.
+- **Zakładając**, że po błędzie zmieniam jakąkolwiek wartość w formularzu, **wtedy** kolejna próba dostaje nowy klucz, bo to inne zlecenie.
+- **Zakładając** żądanie bez klucza (stary frontend), **wtedy** serwer działa jak dziś.
+
+**Ryzyko:** to zmienia kontrakt `POST /api/orders`, więc frontend i backend zmieniają się w jednym PR, tak jak przy slippage (sekcja 7). Dobrze pasuje do PR 5.
+
+### B3. Komunikaty walidacji przy polu
+
+*Znalezione podczas budowania PR 2. Priorytet: niski. Rozmiar: mały do średniego (`server.js`, `app.js`, style, zmiana API).*
+
+Dziś błąd walidacji (ze sprawdzenia w przeglądarce albo 400 z serwera) pojawia się nad przyciskiem zlecenia, tak jak w v1. Na telefonie pole, którego dotyczy, może być daleko od komunikatu. Serwer zwraca sam tekst, np. „Stop loss must be below the entry price”, bez nazwy pola, więc frontend nie wie, które pole oznaczyć.
+
+**Jako trader chcę widzieć błąd przy polu, które go spowodowało, żeby poprawić je bez szukania.**
+- **Zakładając** stop loss po złej stronie ceny, **gdy** składam zlecenie, **wtedy** komunikat pojawia się pod polem Stop loss, a pole jest oznaczone jako błędne (`aria-invalid="true"`, połączone z komunikatem przez `aria-describedby`).
+- **Zakładając** odpowiedź 400, **wtedy** każdy błąd podaje swoje pole (np. `{ "field": "stopLoss", "message": "..." }`) i pojawia się pod tym polem.
+- **Zakładając** kilka błędów, **wtedy** fokus przechodzi na pierwsze błędne pole.
+- **Zakładając**, że poprawiam pole, **wtedy** jego komunikat znika.
+- **Zakładając** błąd, który nie dotyczy żadnego pola (np. nieznany instrument), **wtedy** pojawia się nad przyciskiem zlecenia, jak dziś.
+
+**Ryzyko:** zmiana kształtu odpowiedzi 400 psuje starszy frontend, który oczekuje `errors` jako listy tekstów. Zostawiamy `errors` i dodajemy obok nową listę `fieldErrors`.

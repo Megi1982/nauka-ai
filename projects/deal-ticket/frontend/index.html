@@ -13,16 +13,22 @@
   <main class="ticket">
     <h1>Deal ticket</h1>
 
+    <!-- Wake-up state: filled by app.js when the first load takes longer than 3 s. -->
+    <div id="wake" class="wake" role="status"></div>
+
     <form id="order-form" novalidate>
+      <!-- One "disabled" on the fieldset locks every field while loading or sending. -->
+      <fieldset id="fields" class="fields" disabled>
       <label class="field">
         <span>Instrument</span>
         <select id="instrument"></select>
       </label>
 
-      <div class="quote">
+      <div id="quote" class="quote">
         <div class="quote-box sell"><span>Bid</span><strong id="bid">–</strong></div>
         <div class="quote-box buy"><span>Ask</span><strong id="ask">–</strong></div>
       </div>
+      <p id="prices-notice" class="prices-notice" role="status"></p>
 
       <div class="side-toggle" role="radiogroup" aria-label="Direction">
         <!-- The arrows give a second cue besides colour (WCAG 1.4.1). aria-hidden keeps screen readers to "Sell" / "Buy". -->
@@ -45,8 +51,12 @@
           <input id="takeProfit" type="number" step="any" placeholder="optional">
         </label>
       </div>
+      </fieldset>
 
       <p id="form-message" class="message" role="status" aria-live="polite"></p>
+
+      <!-- Error state with "Try again". Outside the fieldset, so it still works when the form is locked. -->
+      <div id="error" class="error-box" role="alert"></div>
 
       <button type="submit" id="submit" class="submit" disabled>Choose Buy or Sell</button>
     </form>

@@ -6,7 +6,7 @@
 |---|---|
 | **Status** | Approved |
 | **Owner** | Design lead |
-| **Last updated** | 2026-12-14 |
+| **Last updated** | 2026-12-22 |
 | **Based on** | UX audit of Deal Ticket v1 ([live demo](https://deal-ticket.onrender.com)) |
 
 > **Demo disclaimer.** Deal Ticket is a learning demo of a **fictional** trading platform. Prices, contract sizes and account values are made up. Leverage limits follow ESMA rules for retail clients only so the demo behaves realistically. Nothing here is real trading or financial advice.
@@ -76,7 +76,9 @@ Each state says **what is happening** and **what the user can do**.
 | **Sending the order** | Between Confirm and the response | Button label "Sending…", form locked | None. The user can't send twice |
 | **Error** | Network failure, timeout, or server error (5xx) | Plain description, e.g. "We couldn't reach the server. Your order was not placed." | **Try again**, which keeps the entered values |
 
-Validation errors (400) keep working as in v1 and are shown next to the field they concern.
+Validation errors (400) keep working as in v1: the message is shown above the order button. *(Clarified during implementation: the server returns plain messages without a field name, so showing them next to the field needs an API change. Moved to backlog item B3.)*
+
+*Until the summary exists (PR 4), these states apply to the "Place order" button: it shows "Sending…", and **Try again** checks the order again with the values in the form and the current prices, then sends it. PR 4 moves both to Confirm and the summary.*
 
 ### C. Slippage
 
@@ -148,7 +150,7 @@ Criteria use the **Given / When / Then** format so each one can be turned into a
 **B3. As a trader, I want to know what went wrong and what to do, so I'm not left guessing whether my order went through.**
 - **Given** the order request fails because of the network or a 5xx error, **then** I see a message saying the order **was not placed**, and a **Try again** button.
 - **Given** I click **Try again**, **then** the summary opens again with my values and current prices.
-- **Given** a 400 validation error, **then** the message is shown next to the field it concerns.
+- **Given** a 400 validation error, **then** the message is shown as in v1, above the order button. *(Field-level messages: backlog item B3.)*
 
 ### C. Slippage
 
@@ -206,7 +208,7 @@ Pull requests in order of risk, starting with the safest:
 |---|---|---|---|
 | 0 | `docs/prd-deal-ticket-v2` | This PRD | Docs only |
 | 1 | Buy/Sell arrows (D) | HTML, CSS, aria attributes, contrast of the filled Sell button | Visual only, easy to revert |
-| 2 | System states (B) | `app.js` and styles | No API change |
+| 2 | System states (B) | `app.js`, HTML and styles, plus test-only switches in `server.js` | No API change |
 | 3 | Risk, reward and margin calculation (A, logic) | New backend module with tests, leverage and contract size in `instruments.json` | Logic and tests first, no UI yet |
 | 4 | Order summary and Confirm (A, UI) | Summary screen built on PR 3 | Changes the order flow |
 | 5 | Slippage and requote (C) | `POST /api/orders` contract (tolerance, 409 with the new price, at most one requote), requote screen, fill price in the confirmation | Highest risk: changes the API and fill logic |
@@ -231,3 +233,33 @@ Buy and Sell are a radio group, so screen readers announce them as radio buttons
 - **Given** a side selected with the keyboard, **then** the order button updates exactly as after a click.
 
 **Risk:** an arrow key changes the trade direction, which matters more than in an ordinary form. The order summary with Confirm (section 4A) is the safety net before anything is sent.
+
+### B2. Never place the same order twice after a lost reply (idempotency)
+
+*Found while building PR 2. Priority: medium. Size: medium (`server.js`, `db.js`, `app.js`, API change).*
+
+The frontend never stops waiting for an order reply by itself, so in a normal failure "Your order was not placed" is true. One gap remains: the connection can drop **after** the server saved the order but **before** the reply reached the browser. The user then sees "not placed", clicks **Try again**, and the order is saved twice. The usual fix is an idempotency key: the browser gives each order attempt a unique id, and the server saves an id only once.
+
+**As a trader, I want Try again to be safe, so a lost connection can never leave me with two positions instead of one.**
+- **Given** an order form, **when** I click the order button (Confirm, after PR 4), **then** the request carries a new `idempotencyKey`.
+- **Given** a failed request, **when** I click **Try again**, **then** the request carries the **same** key.
+- **Given** the server already saved an order with that key, **when** the same key arrives again, **then** it saves nothing new and answers with the saved order.
+- **Given** I change any value in the form after the error, **then** the next attempt gets a new key, because it's a different order.
+- **Given** a request without a key (old frontend), **then** the server behaves as today.
+
+**Risk:** this changes the `POST /api/orders` contract, so frontend and backend change in one PR, like the slippage work (section 7). It fits well together with PR 5.
+
+### B3. Validation messages next to the field
+
+*Found while building PR 2. Priority: low. Size: small to medium (`server.js`, `app.js`, styles, API change).*
+
+Today a validation error (from the browser check or a 400 from the server) is shown above the order button, as in v1. On a phone, the field it concerns may be far from the message. The server returns plain text such as "Stop loss must be below the entry price", with no field name, so the frontend can't tell which field to mark.
+
+**As a trader, I want an error shown next to the field that caused it, so I can fix it without searching.**
+- **Given** a stop loss on the wrong side of the price, **when** I place the order, **then** the message is shown under the Stop loss field, and the field is marked as invalid (`aria-invalid="true"`, linked to the message with `aria-describedby`).
+- **Given** a 400 response, **then** each error names its field (e.g. `{ "field": "stopLoss", "message": "..." }`) and is shown under that field.
+- **Given** several errors, **then** focus moves to the first invalid field.
+- **Given** I correct the field, **then** its message disappears.
+- **Given** an error that belongs to no field (e.g. unknown instrument), **then** it is shown above the order button, as today.
+
+**Risk:** changing the shape of 400 responses breaks an older frontend that expects `errors` as a list of strings. Keep `errors` and add a new `fieldErrors` list next to it.
